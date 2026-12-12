@@ -14,6 +14,8 @@ public class ProgressFragment extends Fragment {
 
     private Db db;
     private long selected = -1;
+    private int period;
+    private static final String[] PERIODS = {"Всё время","7 дней","Месяц","3 месяца","Год"};
 
     public ProgressFragment() {
         super(R.layout.fragment_progress);
@@ -34,6 +36,13 @@ public class ProgressFragment extends Fragment {
 
     private void load() {
         View root = requireView();
+        android.widget.LinearLayout controls = root.findViewById(R.id.analysis);
+        controls.removeAllViews();
+        Panel.action(controls, "Период · " + PERIODS[period], () -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setItems(PERIODS, (d,i) -> { period = i; load(); }).show());
+        new Cardio(requireContext(),this::load).stats(controls,periodStart());
+        Panel.action(controls,"Нагрузка, рекорды и активность", () -> new Analytics(requireContext()).show());
+        Panel.action(controls,"Замеры и фото", () -> measurements());
         ChipGroup chips = root.findViewById(R.id.exercises);
         chips.removeAllViews();
         Chip toSelect = null;
@@ -68,9 +77,53 @@ public class ProgressFragment extends Fragment {
                 .setPoints(db.weeklyVolume(), "График появится после 2 недель тренировок");
     }
 
+    private final androidx.activity.result.ActivityResultLauncher<String[]> photo =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null) return;
+                try {
+                    requireContext().getContentResolver().takePersistableUriPermission(uri,android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    new Plans(requireContext()).prefs.edit().putString("photo:" + java.time.LocalDate.now(),uri.toString()).apply();
+                    measurements();
+                } catch (SecurityException ex) {
+                    android.widget.Toast.makeText(requireContext(),"Нет доступа к фото",android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+
+    private void measurements() {
+        new Analytics(requireContext()).body(() -> photo.launch(new String[]{"image/*"}));
+    }
+
+    private java.time.LocalDate periodStart() {
+        java.time.LocalDate now = java.time.LocalDate.now();
+        return switch (period) {
+            case 1 -> now.minusDays(6);
+            case 2 -> now.minusMonths(1);
+            case 3 -> now.minusMonths(3);
+            case 4 -> now.minusYears(1);
+            default -> java.time.LocalDate.of(1970,1,1);
+        };
+    }
+
     private void show(long id, String name, int sessions, boolean usesWeight) {
         View root = requireView();
-        List<Double> points = db.progressByDate(id);
+        java.time.LocalDate from = periodStart();
+        List<Double> points = new java.util.ArrayList<>();
+        List<String> dates = new java.util.ArrayList<>();
+        try (Cursor c = db.getReadableDatabase().rawQuery("SELECT date,MAX(weight),MAX(reps) FROM entry WHERE exercise_id=? AND warm=0 AND date>=? GROUP BY date ORDER BY date", new String[]{""+id,from.toString()})) {
+            while (c.moveToNext()) {
+                points.add(c.getDouble(usesWeight ? 1 : 2));
+                dates.add(Coach.day(c.getString(0)));
+            }
+        }
+        sessions = points.size();
+        ((ChartView)root.findViewById(R.id.chart)).captions(dates);
+        if (sessions == 0) {
+            Ui.text(root,R.id.chart_title,name);
+            Ui.text(root,R.id.chart_subtitle,"Нет данных за период");
+            ((ChartView)root.findViewById(R.id.chart)).setPoints(points,"Выберите другой период");
+            for (int stat : new int[]{R.id.stat_first,R.id.stat_last,R.id.stat_delta}) Ui.stat(root,stat,"—","");
+            return;
+        }
         String unit = usesWeight ? " кг" : " повт.";
         double first = points.get(0);
         double last = points.get(points.size() - 1);

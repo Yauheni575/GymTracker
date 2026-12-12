@@ -38,7 +38,10 @@ public class WorkoutsFragment extends Fragment {
     private static final String FAVORITES = "Избранные";
 
     private Db db;
+    private Plans plans;
+    private java.util.Map<String, Plans.Goal> targets = new java.util.LinkedHashMap<>();
     private boolean favoritesOnly;
+    private boolean showAll;
     private WeekCalendar calendar;
 
     public WorkoutsFragment() {
@@ -48,15 +51,21 @@ public class WorkoutsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         db = Db.get(requireContext());
+        plans = new Plans(requireContext());
         calendar = view.findViewById(R.id.calendar);
         calendar.setListener(day -> load());
         calendar.attach(view, getChildFragmentManager());
 
         view.findViewById(R.id.add).setOnClickListener(v -> catalog());
+        view.findViewById(R.id.add_cardio).setOnClickListener(v ->
+                new Cardio(requireContext(),this::load).form(calendar.selected(),0,null));
+        view.findViewById(R.id.save_week).setOnClickListener(v ->
+                new LibraryUi(new ProgramUi(requireActivity(),this::programChanged)).week(calendar.selected()));
 
         ChipGroup filter = view.findViewById(R.id.filter);
         filter.setOnCheckedStateChangeListener((group, ids) -> {
             favoritesOnly = ids.contains(R.id.filter_favorites);
+            showAll = ids.contains(R.id.filter_all);
             load();
         });
     }
@@ -67,10 +76,43 @@ public class WorkoutsFragment extends Fragment {
         load();
     }
 
+    private void programChanged() {
+        showAll = false;
+        favoritesOnly = false;
+        calendar.select(LocalDate.now());
+    }
+
     private void load() {
         View root = requireView();
+        if (getActivity().getIntent().getBooleanExtra("todayGym",false)) {
+            getActivity().getIntent().removeExtra("todayGym");
+            showAll = false;
+            favoritesOnly = false;
+            calendar.select(LocalDate.now());
+            return;
+        }
         LocalDate day = calendar.selected();
         String date = day.toString();
+        LinearLayout program = root.findViewById(R.id.program);
+        program.removeAllViews();
+        targets.clear();
+        if (day.equals(LocalDate.now())) {
+            new ProgramUi(requireActivity(), this::programChanged).header(program,false);
+            for (Plans.Goal g : plans.goals(plans.current())) targets.put(g.name,g);
+        }
+        boolean today = day.equals(LocalDate.now());
+        root.findViewById(R.id.add_cardio).setEnabled(!day.isAfter(LocalDate.now()));
+        root.findViewById(R.id.add).setEnabled(!day.isAfter(LocalDate.now()));
+        Plans.Day active = today ? plans.current() : null;
+        boolean hasCardio = new Cardio(requireContext(),this::load).bind(root.findViewById(R.id.cardio_list),day,active);
+        boolean planned = !targets.isEmpty();
+        root.findViewById(R.id.filter_plan).setVisibility(planned ? View.VISIBLE : View.GONE);
+        ChipGroup filters = root.findViewById(R.id.filter);
+        if (!favoritesOnly && !showAll && filters.getCheckedChipId() != (planned ? R.id.filter_plan : R.id.filter_all)) {
+            filters.check(planned ? R.id.filter_plan : R.id.filter_all);
+            if (!planned) showAll = false;
+            return;
+        }
         calendar.setMarked(db.workoutDates());
         Ui.text(root, R.id.day_title, Coach.dayTitle(day));
         Ui.text(root, R.id.filter_favorites, "★ Избранные · " + weekday(day.getDayOfWeek()));
@@ -79,16 +121,22 @@ public class WorkoutsFragment extends Fragment {
         LinearLayout list = root.findViewById(R.id.list);
         list.removeAllViews();
         try (Cursor c = db.exerciseRows(favoritesOnly, date)) {
-            while (c.moveToNext()) list.addView(row(list, c, daySets.get(c.getLong(0))));
+            java.util.Map<String,View> rows = new java.util.LinkedHashMap<>();
+            while (c.moveToNext()) rows.put(c.getString(1), row(list,c,daySets.get(c.getLong(0))));
+            for (String name : targets.keySet()) {
+                View item = rows.remove(name);
+                if (item != null) list.addView(item);
+            }
+            if (!planned || favoritesOnly || showAll) for (View item : rows.values()) list.addView(item);
         }
 
         boolean noExercises = db.exerciseNames().isEmpty();
         boolean empty = list.getChildCount() == 0;
         root.findViewById(R.id.filter).setVisibility(noExercises ? View.GONE : View.VISIBLE);
         root.findViewById(R.id.table).setVisibility(empty ? View.GONE : View.VISIBLE);
-        root.findViewById(R.id.hint).setVisibility(empty ? View.GONE : View.VISIBLE);
-        root.findViewById(R.id.empty).setVisibility(noExercises ? View.VISIBLE : View.GONE);
-        root.findViewById(R.id.no_favorites).setVisibility(empty && !noExercises ? View.VISIBLE : View.GONE);
+        root.findViewById(R.id.hint).setVisibility(empty || plans.prefs.getBoolean("hintSeen",false) ? View.GONE : View.VISIBLE);
+        root.findViewById(R.id.empty).setVisibility(noExercises && !hasCardio ? View.VISIBLE : View.GONE);
+        root.findViewById(R.id.no_favorites).setVisibility(empty && !noExercises && !hasCardio ? View.VISIBLE : View.GONE);
         Ui.text(root, R.id.no_favorites, favoritesOnly
                 ? "На " + weekdayAcc(day.getDayOfWeek()) + " избранного пока нет.\nНажмите «Упражнение» и отметьте ☆ то, что делаете в этот день."
                 : day.isAfter(LocalDate.now()) ? "Этот день ещё не наступил."
@@ -109,13 +157,16 @@ public class WorkoutsFragment extends Fragment {
     private View row(LinearLayout list, Cursor c, List<double[]> daySets) {
         long id = c.getLong(0);
         String name = c.getString(1);
-        boolean hasSets = !c.isNull(4);
-        double lastWeight = c.getDouble(4);
-        int lastReps = c.getInt(5);
+        Plans.Goal goal = targets.get(name);
+        double[] last = plans.previous(goal, c.isNull(4) ? null : new double[]{c.getDouble(4),c.getDouble(5)});
+        boolean hasSets = last != null;
+        double lastWeight = hasSets ? last[0] : 0;
+        int lastReps = hasSets ? (int)last[1] : 0;
         boolean favorite = c.getInt(8) == 1;
 
         View row = getLayoutInflater().inflate(R.layout.item_exercise_row, list, false);
         Ui.text(row, R.id.name, name);
+        Ui.drawing(row.findViewById(R.id.drawing),name,false);
         ImageView star = row.findViewById(R.id.star);
         star.setImageResource(favorite ? R.drawable.ic_star : R.drawable.ic_star_outline);
         star.setImageTintList(ColorStateList.valueOf(requireContext().getColor(
@@ -129,30 +180,31 @@ public class WorkoutsFragment extends Fragment {
         TextView info = row.findViewById(R.id.info);
         if (daySets != null) {
             List<String> sets = new ArrayList<>();
-            for (double[] s : daySets) sets.add(Coach.shortSet(s[0], (int) s[1]));
-            info.setText(String.join(", ", sets));
+            for (double[] s : daySets) {
+                if (goal != null && s[3] != goal.id) continue;
+                sets.add((s[2] == 1 ? "Разм. " : "") + Coach.shortSet(s[0], (int)s[1]));
+            }
+            info.setText(sets.isEmpty() ? "Пока без подходов в плане" : String.join("  ·  ",sets));
             info.setTextColor(requireContext().getColor(R.color.primary));
         } else {
-            info.setText(hasSets ? Coach.day(c.getString(7)).toLowerCase() : "нет подходов");
+            info.setText("Пока без подходов");
         }
-        boolean otherDay = daySets == null;
-        if (otherDay) info.setText(calendar.selected().equals(LocalDate.now()) ? "сегодня ещё не делали" : "в этот день не делали");
-        Ui.text(row, R.id.last, hasSets && !otherDay ? Coach.shortSet(lastWeight, lastReps) : "—");
-        Ui.text(row, R.id.record, c.isNull(2) || otherDay ? "—"
-                : c.getDouble(2) > 0 ? Coach.kg(c.getDouble(2)) + " кг"
-                : c.getInt(3) + " повт.");
-
-        double[] last = hasSets ? new double[]{lastWeight, lastReps} : null;
+        if (goal != null) info.setText("План  " + goal.label() + "\n" + info.getText());
+        Ui.text(row, R.id.last, hasSets ? (goal != null && !goal.series.isEmpty() ? "Далее  " : "Повторить  ") + Coach.shortSet(lastWeight, lastReps) : "Новый подход");
+        Ui.text(row, R.id.record, c.isNull(2) ? "" : "Рекорд  " + (c.getDouble(2) > 0 ? Coach.kg(c.getDouble(2)) + " кг" : c.getInt(3) + " повт."));
         row.setOnClickListener(v -> sheet(id, name, last));
+        if (goal != null && !goal.series.isEmpty()) row.findViewById(R.id.repeat).setContentDescription("Записать следующий подход");
         row.findViewById(R.id.repeat).setOnClickListener(v -> {
-            if (hasSets) log(id, lastWeight, lastReps);
+            if (hasSets) log(id, name, last, "");
             else sheet(id, name, null);
         });
         row.setOnLongClickListener(v -> {
-            Ui.confirm(requireContext(), "Удалить «" + name + "» вместе со всей историей?", () -> {
-                db.deleteExercise(id);
-                load();
-            });
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    .setMessage("Скрыть «" + name + "»? История сохранится. Вернуть можно через архив.")
+                    .setPositiveButton("В архив", (dialog, which) -> {
+                        plans.sql.execSQL("UPDATE exercise SET archived=1 WHERE id=?", new Object[]{id});
+                        load();
+                    }).setNegativeButton("Отмена",null).show();
             return true;
         });
         return row;
@@ -176,36 +228,53 @@ public class WorkoutsFragment extends Fragment {
         view.findViewById(R.id.picture).setVisibility(Catalog.contains(name) ? View.VISIBLE : View.GONE);
         Ui.text(view, R.id.title, name);
         Ui.text(view, R.id.subtitle, (last == null
-                ? "Первый подход в этом упражнении"
-                : "В прошлый раз: " + Coach.set(last[0], (int) last[1]))
+                ? (targets.containsKey(name) ? "План  " + targets.get(name).label() : "Первый подход в этом упражнении")
+                : "Вес и повторы: " + Coach.set(last[0], (int) last[1]))
                 + (calendar.selected().equals(LocalDate.now()) ? "" : "\nЗапись на " + Coach.day(calendar.selected().toString()).toLowerCase()));
-        SetForm form = new SetForm(view, last);
+        SetForm form = new SetForm(view, last, targets.get(name));
         view.findViewById(R.id.save).setOnClickListener(v -> {
             double[] set = form.read();
             if (set == null) return;
             sheet.dismiss();
-            log(id, set[0], (int) set[1]);
+            log(id,name,set,form.note());
         });
         view.findViewById(R.id.details).setOnClickListener(v -> {
             sheet.dismiss();
             startActivity(new Intent(requireContext(), ExerciseActivity.class)
+                    .putExtra("date", calendar.selected().toString())
                     .putExtra("id", id)
                     .putExtra("name", name));
         });
         sheet.show();
     }
 
-    private void log(long exerciseId, double weight, int reps) {
+    private void log(long exerciseId, String name, double[] set, String note) {
+        double weight = set[0];
+        int reps = (int)set[1];
         LocalDate day = calendar.selected();
         if (day.isAfter(LocalDate.now())) {
             Toast.makeText(requireContext(), "Нельзя записать подход на будущую дату", Toast.LENGTH_SHORT).show();
             return;
         }
-        long entry = db.addEntry(exerciseId, weight, reps, day.toString());
+        boolean record = false;
+        if (set.length < 3 || set[2] == 0) {
+            try (Cursor c = plans.sql.rawQuery("SELECT MAX(weight),MAX(reps) FROM entry WHERE exercise_id=? AND warm=0",new String[]{""+exerciseId})) {
+                if (c.moveToFirst() && !c.isNull(0)) record = weight > c.getDouble(0) ||
+                        (weight == 0 && c.getDouble(0) == 0 && reps > c.getInt(1));
+            }
+        }
+        long entry = plans.record(exerciseId,name,day.toString(),set,note);
+        if (entry < 0) return;
+        plans.prefs.edit().putBoolean("hintSeen",true).apply();
+        Rest.after(requireActivity(),day.toString(),name);
         load();
-        Snackbar.make(requireView(), "Записано: " + Coach.set(weight, reps), Snackbar.LENGTH_LONG)
-                .setAnchorView(R.id.add)
+        View list = requireView().findViewById(R.id.list);
+        list.setAlpha(0.75f);
+        list.animate().alpha(1f).setDuration(180).start();
+        Snackbar.make(requireView(), (record ? "🏆 Рекорд  " : "Записано  ") + Coach.set(weight, reps), Snackbar.LENGTH_LONG)
+                .setAnchorView((View)requireActivity().findViewById(R.id.dock))
                 .setAction("Отменить", v -> {
+                    Rest.cancel(requireContext());
                     db.deleteEntry(entry);
                     load();
                 })
@@ -372,7 +441,8 @@ public class WorkoutsFragment extends Fragment {
             catalog.dismiss();
             if (db.exerciseId(name) != -1) {
                 long id = db.exerciseId(name);
-                sheet(id, name, db.lastSet(id));
+                plans.sql.execSQL("UPDATE exercise SET archived=0 WHERE id=?", new Object[]{id});
+                sheet(id, name, plans.previous(targets.get(name),db.lastSet(id,calendar.selected().toString())));
                 return;
             }
             add(name);

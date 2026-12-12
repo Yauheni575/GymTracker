@@ -82,6 +82,8 @@ public class FoodFragment extends Fragment {
         View root = requireView();
         LocalDate day = calendar.selected();
         calendar.setMarked(db.foodDates());
+        Meals tools = new Meals(requireContext(),day,this::load);
+        tools.bind(root.findViewById(R.id.extras));
         Coach.Person person = db.person();
         long norm = Coach.calories(person);
         long[] target = Coach.macros(person);
@@ -99,7 +101,8 @@ public class FoodFragment extends Fragment {
                     eaten[i] = c.getDouble(3 + i);
                     total[i] += eaten[i];
                 }
-                View item = row(list, name, Coach.kg(grams) + " г · " + macros(eaten[1], eaten[2], eaten[3]),
+                int meal = c.getInt(7);
+                View item = row(list, Meals.NAMES[meal] + " · " + name, Coach.kg(grams) + " г · " + macros(eaten[1], eaten[2], eaten[3]),
                         eaten[0], "ккал", false);
                 Runnable delete = () -> Ui.confirm(requireContext(), "Удалить «" + name + "»?", () -> {
                     db.deleteFood(id);
@@ -107,7 +110,8 @@ public class FoodFragment extends Fragment {
                 });
                 Food.Product p = new Food.Product(name, "", eaten[0] / grams * 100, eaten[1] / grams * 100,
                         eaten[2] / grams * 100, eaten[3] / grams * 100, false);
-                item.setOnClickListener(v -> portion(p, grams, "Сохранить", g -> {
+                item.setOnClickListener(v -> portion(p, grams, meal, "Сохранить", (g, selected) -> {
+                    tools.assign(id,selected);
                     db.updateFood(id, g);
                     load();
                 }, delete));
@@ -141,7 +145,7 @@ public class FoodFragment extends Fragment {
         View view = root.findViewById(id);
         Ui.text(view, R.id.label, label);
         Ui.text(view, R.id.value, Math.round(eaten) + " г");
-        Ui.text(view, R.id.target, target > 0 ? "из " + target + " г" : "");
+        Ui.text(view, R.id.target, target > 0 ? "из " + target + " г · осталось " + Math.max(0, target - Math.round(eaten)) + " г" : "");
         int percent = target > 0 ? (int) Math.min(100, Math.round(eaten * 100 / target)) : 0;
         LinearProgressIndicator bar = view.findViewById(R.id.bar);
         bar.setIndicatorColor(requireContext().getColor(color));
@@ -181,7 +185,7 @@ public class FoodFragment extends Fragment {
             boolean barcode = Food.isBarcode(q);
             loading.setVisibility(View.INVISIBLE);
             if (q.length() < 2) {
-                List<Food.Product> recent = db.eatenFoods(20);
+                List<Food.Product> recent = new Meals(requireContext(),calendar.selected(),this::load).recent();
                 status.setText(recent.isEmpty() ? "Введите название или отсканируйте штрихкод" : "Недавние");
                 fill(list, recent, sheet);
                 return;
@@ -251,13 +255,18 @@ public class FoodFragment extends Fragment {
         for (Food.Product p : products) {
             View item = row(list, p.title(), macros(p.protein, p.fat, p.carbs), p.kcal, "ккал / 100 г", p.belarus);
             item.setOnClickListener(v -> add(p, sheet));
+            item.setOnLongClickListener(v -> {
+                new Meals(requireContext(),calendar.selected(),this::load).favorite(p);
+                return true;
+            });
             list.addView(item);
         }
     }
 
     private void add(Food.Product p, BottomSheetDialog sheet) {
-        portion(p, 100, "Добавить", g -> {
+        portion(p, 100, 0, "Добавить", (g, selected) -> {
             long id = db.addFood(calendar.selected().toString(), p, g);
+            new Meals(requireContext(),calendar.selected(),this::load).assign(id,selected);
             sheet.dismiss();
             load();
             Snackbar.make(requireView(), "Добавлено: " + Math.round(p.kcal * g / 100) + " ккал", Snackbar.LENGTH_LONG)
@@ -301,9 +310,13 @@ public class FoodFragment extends Fragment {
         name.requestFocus();
     }
 
-    private void portion(Food.Product p, double grams, String ok, DoubleConsumer save, Runnable delete) {
+    private void portion(Food.Product p, double grams, int index, String ok, java.util.function.BiConsumer<Double,Integer> save, Runnable delete) {
         View form = getLayoutInflater().inflate(R.layout.dialog_portion, null);
         EditText input = form.findViewById(R.id.input);
+        android.widget.Spinner meal = new android.widget.Spinner(requireContext());
+        meal.setAdapter(new android.widget.ArrayAdapter<>(requireContext(),android.R.layout.simple_spinner_dropdown_item,Meals.NAMES));
+        meal.setSelection(index);
+        ((LinearLayout)form).addView(meal,1);
         ChipGroup portions = form.findViewById(R.id.portions);
         for (int g : PORTIONS) {
             Chip chip = new Chip(requireContext());
@@ -333,7 +346,7 @@ public class FoodFragment extends Fragment {
                         Toast.makeText(requireContext(), "Введите вес порции от 1 до 5000 г", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    save.accept(g);
+                    save.accept(g,meal.getSelectedItemPosition());
                 })
                 .setNegativeButton("Отмена", null);
         if (delete != null) builder.setNeutralButton("Удалить", (d, which) -> delete.run());

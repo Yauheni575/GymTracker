@@ -57,7 +57,7 @@ public class AuthActivity extends AppCompatActivity {
 
         Coach.Person person = answers();
         if (register && person != null) Db.get(this).saveProfile(person);
-        startActivity(new Intent(this, MainActivity.class)
+        startActivity(new Intent(this, MainActivity.class).putExtra("chooseProgram",register)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 

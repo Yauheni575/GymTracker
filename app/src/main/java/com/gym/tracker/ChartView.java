@@ -26,6 +26,31 @@ public class ChartView extends View {
     private final int primary;
     private List<Double> points = new ArrayList<>();
     private String empty = "";
+    private float[] positions;
+    private List<String> captions = Collections.emptyList();
+
+    public void captions(List<String> labels) {
+        captions = labels;
+    }
+
+    @Override public boolean onTouchEvent(android.view.MotionEvent event) {
+        if (points.size() < 2 || positions == null || points.size() != positions.length) return false;
+        if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
+            performClick();
+            int best = 0;
+            for (int i = 1; i < positions.length; i++) {
+                if (Math.abs(event.getX() - positions[i]) < Math.abs(event.getX() - positions[best])) best = i;
+            }
+            String label = best < captions.size() ? captions.get(best) : "№ " + (best + 1);
+            android.widget.Toast.makeText(getContext(), label + " · " + Coach.kg(points.get(best)), android.widget.Toast.LENGTH_SHORT).show();
+        }
+        return true;
+    }
+
+    @Override public boolean performClick() {
+        super.performClick();
+        return true;
+    }
 
     public ChartView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -91,6 +116,7 @@ public class ChartView extends View {
 
         int n = points.size();
         float[] xs = new float[n];
+        positions = xs;
         float[] ys = new float[n];
         linePath.reset();
         for (int i = 0; i < n; i++) {

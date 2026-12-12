@@ -20,13 +20,14 @@ import java.util.function.Supplier;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String[] LABELS = {"Тренировки", "Питание", "Прогресс", "Советы", "Профиль"};
-    private static final int[] ICONS = {R.drawable.ic_workouts, R.drawable.ic_restaurant,
-            R.drawable.ic_progress, R.drawable.ic_tips, R.drawable.ic_profile};
+    private static final String[] LABELS = {"Главная", "Зал", "Питание", "Прогресс", "Профиль"};
+    private static final int[] ICONS = {R.drawable.ic_home, R.drawable.ic_workouts, R.drawable.ic_restaurant,
+            R.drawable.ic_progress, R.drawable.ic_profile};
     private static final List<Supplier<Fragment>> PAGES = Arrays.asList(
-            WorkoutsFragment::new, FoodFragment::new, ProgressFragment::new, TipsFragment::new, ProfileFragment::new);
+            TipsFragment::new, WorkoutsFragment::new, FoodFragment::new, ProgressFragment::new, ProfileFragment::new);
 
     private LinearLayout nav;
+    private android.view.View indicator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +61,10 @@ public class MainActivity extends AppCompatActivity {
         });
 
         nav = findViewById(R.id.nav);
+        indicator = findViewById(R.id.active_tab);
+        nav.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
+            if (r != or || l != ol) moveTab(pager.getCurrentItem(),false);
+        });
         for (int i = 0; i < LABELS.length; i++) {
             int index = i;
             LinearLayout item = (LinearLayout) getLayoutInflater().inflate(R.layout.item_nav, nav, false);
@@ -77,17 +82,44 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         highlight(pager.getCurrentItem());
+        Rest.bind(findViewById(R.id.rest));
+    }
+
+    void gym() {
+        if (((ViewPager2) findViewById(R.id.pager)).getCurrentItem() == 1) return;
+        getIntent().putExtra("todayGym",true);
+        ((ViewPager2) findViewById(R.id.pager)).setCurrentItem(1, false);
+    }
+
+    @Override protected void onStop() {
+        super.onStop();
+        GymWidget.refresh(this);
+    }
+
+    private void moveTab(int index, boolean animate) {
+        android.view.View target = nav.getChildAt(index);
+        if (target == null || target.getWidth() == 0) return;
+        android.view.ViewGroup.LayoutParams lp = indicator.getLayoutParams();
+        if (lp.width != target.getWidth()) {
+            lp.width = target.getWidth();
+            indicator.setLayoutParams(lp);
+        }
+        indicator.animate().cancel();
+        if (animate) {
+            indicator.animate().translationX(target.getLeft()).setDuration(235)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.2f,0.8f,0.2f,1f)).start();
+        } else indicator.setTranslationX(target.getLeft());
     }
 
     private void highlight(int index) {
+        moveTab(index,true);
         for (int i = 0; i < nav.getChildCount(); i++) {
             boolean on = i == index;
             LinearLayout item = (LinearLayout) nav.getChildAt(i);
             ImageView bubble = item.findViewById(R.id.bubble);
             TextView label = item.findViewById(R.id.label);
-            bubble.setBackgroundTintList(ColorStateList.valueOf(getColor(on ? R.color.primary : R.color.surface_highest)));
-            bubble.setImageTintList(ColorStateList.valueOf(getColor(on ? R.color.on_primary : R.color.on_surface_variant)));
-            bubble.animate().scaleX(on ? 1f : 0.82f).scaleY(on ? 1f : 0.82f).setDuration(150).start();
+            bubble.setImageTintList(ColorStateList.valueOf(getColor(on ? R.color.primary : R.color.on_surface_variant)));
+            item.setSelected(on);
             label.setTextColor(getColor(on ? R.color.primary : R.color.on_surface_variant));
             label.setTypeface(null, on ? Typeface.BOLD : Typeface.NORMAL);
         }

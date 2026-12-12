@@ -16,4 +16,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp" />
+    <CheckBox android:id="@+id/warm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Разминка" />
+    <Spinner android:id="@+id/rir" android:layout_width="match_parent" android:layout_height="48dp" />
+    <EditText android:id="@+id/set_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Заметка к подходу" android:maxLength="240" android:singleLine="true" />
 </LinearLayout>

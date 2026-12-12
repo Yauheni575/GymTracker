@@ -11,11 +11,12 @@
 
     <ImageView
         android:id="@+id/star"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:padding="8dp" />
 
+    <ImageView android:id="@+id/drawing" android:layout_width="44dp" android:layout_height="52dp" android:scaleType="centerCrop" />
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -38,23 +39,22 @@
             android:layout_height="wrap_content"
             android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="?attr/colorOnSurfaceVariant" />
-    </LinearLayout>
-
     <TextView
         android:id="@+id/last"
-        android:layout_width="72dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="end"
+        android:gravity="start"
         android:textAppearance="?attr/textAppearanceBodyMedium" />
 
     <TextView
         android:id="@+id/record"
-        android:layout_width="72dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="end"
+        android:gravity="start"
         android:textAppearance="?attr/textAppearanceTitleSmall"
         android:textColor="?attr/colorPrimary" />
 
+    </LinearLayout>
     <com.google.android.material.button.MaterialButton
         android:id="@+id/repeat"
         style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"

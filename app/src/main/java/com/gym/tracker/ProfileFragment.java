@@ -41,6 +41,7 @@ public class ProfileFragment extends Fragment {
                         .putExtra(OnboardingActivity.MODE, OnboardingActivity.EDIT)));
         Ui.text(view, R.id.account, "Вы вошли как " + Auth.user(requireContext()));
         view.findViewById(R.id.logout).setOnClickListener(v -> {
+            Rest.cancel(requireContext());
             Auth.logout(requireContext());
             startActivity(new Intent(requireContext(), AuthActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));

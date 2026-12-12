@@ -31,11 +31,24 @@ public class ExerciseActivity extends AppCompatActivity {
         ((MuscleMapView) findViewById(R.id.map)).setExercise(name);
         findViewById(R.id.map_card).setVisibility(Catalog.contains(name) ? View.VISIBLE : View.GONE);
 
-        SetForm form = new SetForm(findViewById(android.R.id.content), db.lastSet(exerciseId));
+        String date = getIntent().getStringExtra("date");
+        if (date == null) date = java.time.LocalDate.now().toString();
+        String selected = date;
+        Plans plans = new Plans(this);
+        toolbar.setSubtitle(Coach.day(date));
+        SetForm form = new SetForm(findViewById(android.R.id.content), plans.previous(plans.goal(name,date), db.lastSet(exerciseId,date)), plans.goal(name,date));
+        Rest.bind(findViewById(R.id.rest));
         findViewById(R.id.add).setOnClickListener(v -> {
             double[] set = form.read();
             if (set == null) return;
-            db.addEntry(exerciseId, set[0], (int) set[1]);
+            if (plans.record(exerciseId,name,selected,set,form.note()) < 0) {
+                android.widget.Toast.makeText(this,"Не удалось записать подход. Проверьте дату",android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Rest.after(this, selected, name);
+            form.metadata(0,-1,"");
+            Plans.Goal goal = plans.goal(name,selected);
+            if (goal != null && !goal.series.isEmpty()) form.fill(plans.previous(goal,null));
             load();
         });
 
@@ -72,7 +85,25 @@ public class ExerciseActivity extends AppCompatActivity {
 
                 n++;
                 TextView row = (TextView) getLayoutInflater().inflate(R.layout.item_set, day, false);
-                row.setText(n + ".   " + Coach.set(w, r));
+                int warm = c.getInt(4), rir = c.getInt(5);
+                String note = c.getString(6);
+                row.setText(n + ".   " + Coach.set(w, r) + (warm == 1 ? " · разминка" : "")
+                        + (rir >= 0 ? " · запас " + rir : "") + (note.isEmpty() ? "" : "\n" + note) + "   ✎");
+                row.setOnClickListener(v -> {
+                    Panel a = new Panel(this);
+                    View fields = getLayoutInflater().inflate(R.layout.set_form, a.box, false);
+                    a.box.addView(fields);
+                    SetForm edit = new SetForm(fields, new double[]{w,r});
+                    edit.metadata(warm,rir,note);
+                    a.button("Сохранить", () -> {
+                        double[] set = edit.read();
+                        if (set == null) return;
+                        db.getWritableDatabase().update("entry", Plans.values(set,edit.note()),"id=?",new String[]{""+id});
+                        a.close();
+                        load();
+                    });
+                    a.show("Подход · " + Coach.day(date));
+                });
                 row.setOnLongClickListener(v -> {
                     Ui.confirm(this, "Удалить этот подход?", () -> {
                         db.deleteEntry(id);
@@ -82,6 +113,7 @@ public class ExerciseActivity extends AppCompatActivity {
                 });
                 day.addView(row);
 
+                if (warm == 1) continue;
                 if (w > bestWeight || (w == bestWeight && r > bestReps)) {
                     bestWeight = w;
                     bestReps = r;
@@ -92,7 +124,7 @@ public class ExerciseActivity extends AppCompatActivity {
 
         boolean empty = bestWeight < 0;
         boolean ownWeight = bestWeight == 0;
-        findViewById(R.id.empty).setVisibility(empty ? View.VISIBLE : View.GONE);
+        findViewById(R.id.empty).setVisibility(history.getChildCount() == 0 ? View.VISIBLE : View.GONE);
         if (ownWeight) {
             Ui.stat(root, R.id.stat_record, String.valueOf(bestReps), "рекорд повторений");
             Ui.stat(root, R.id.stat_max, "—", "свой вес");

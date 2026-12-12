@@ -31,7 +31,7 @@ public class Db extends SQLiteOpenHelper {
     private String login;
 
     private Db(Context context) {
-        super(context, "tracker.db", null, 5);
+        super(context, "tracker.db", null, 7);
     }
 
     public static synchronized Db get(Context context) {
@@ -69,6 +69,8 @@ public class Db extends SQLiteOpenHelper {
                 + "date TEXT NOT NULL, weight REAL NOT NULL, PRIMARY KEY (user_id, date))");
         createFood(db);
         Sync.createSchema(db);
+        Plans.schema(db);
+        Plans.librarySchema(db);
     }
 
     @Override
@@ -77,6 +79,8 @@ public class Db extends SQLiteOpenHelper {
         else if (oldVersion < 3) db.execSQL("ALTER TABLE food ADD COLUMN code TEXT");
         if (oldVersion < 4) db.execSQL("UPDATE exercise SET favorite = " + ALL_DAYS + " WHERE favorite = 1");
         if (oldVersion < 5) Sync.createSchema(db);
+        if (oldVersion < 6) Plans.schema(db);
+        if (oldVersion < 7) Plans.librarySchema(db);
     }
 
     long userId() {
@@ -244,7 +248,7 @@ public class Db extends SQLiteOpenHelper {
     public Cursor progressExercises() {
         return getReadableDatabase().rawQuery(
                 "SELECT e.id, e.name, e.favorite > 0, COUNT(DISTINCT en.date), MAX(en.weight) > 0 "
-                        + MINE + " GROUP BY e.id ORDER BY e.favorite > 0 DESC, e.name", new String[]{uid()});
+                        + MINE + " AND en.warm = 0 GROUP BY e.id ORDER BY e.favorite > 0 DESC, e.name", new String[]{uid()});
     }
 
     public List<Double> weeklyVolume() {
@@ -289,14 +293,14 @@ public class Db extends SQLiteOpenHelper {
         String bit = String.valueOf(bit(LocalDate.parse(onlyDate).getDayOfWeek()));
         return getReadableDatabase().rawQuery(
                 "SELECT e.id, e.name, "
-                        + "(SELECT MAX(weight) FROM entry WHERE exercise_id = e.id), "
-                        + "(SELECT MAX(reps) FROM entry WHERE exercise_id = e.id), "
-                        + "(SELECT weight FROM entry WHERE exercise_id = e.id ORDER BY id DESC LIMIT 1), "
-                        + "(SELECT reps FROM entry WHERE exercise_id = e.id ORDER BY id DESC LIMIT 1), "
+                        + "(SELECT MAX(weight) FROM entry WHERE exercise_id = e.id AND warm = 0), "
+                        + "(SELECT MAX(reps) FROM entry WHERE exercise_id = e.id AND warm = 0), "
+                        + "(SELECT weight FROM entry WHERE exercise_id = e.id AND date <= ?4 AND warm = 0 ORDER BY date DESC, id DESC LIMIT 1), "
+                        + "(SELECT reps FROM entry WHERE exercise_id = e.id AND date <= ?4 AND warm = 0 ORDER BY date DESC, id DESC LIMIT 1), "
                         + "(SELECT COUNT(*) FROM entry WHERE exercise_id = e.id AND date = ?1), "
                         + "(SELECT MAX(date) FROM entry WHERE exercise_id = e.id), e.favorite & ?5 != 0 AS fav "
-                        + "FROM exercise e WHERE e.user_id = ?2 AND (fav OR ?3 = '0') "
-                        + "AND (?4 = '' OR ?3 = '1' OR EXISTS (SELECT 1 FROM entry WHERE exercise_id = e.id AND date = ?4)) "
+                        + "FROM exercise e WHERE e.user_id = ?2 AND e.archived = 0 AND (fav OR ?3 = '0') "
+                        + "AND (?4 = ?1 OR ?3 = '1' OR EXISTS (SELECT 1 FROM entry WHERE exercise_id = e.id AND date = ?4)) "
                         + "ORDER BY fav DESC, e.name",
                 new String[]{today(), uid(), favoritesOnly ? "1" : "0", onlyDate, bit});
     }
@@ -318,7 +322,7 @@ public class Db extends SQLiteOpenHelper {
 
     public Set<String> workoutDates() {
         Set<String> dates = new HashSet<>();
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT DISTINCT en.date " + MINE, new String[]{uid()})) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT day FROM workout_days WHERE owner=?", new String[]{uid()})) {
             while (c.moveToNext()) dates.add(c.getString(0));
         }
         return dates;
@@ -327,20 +331,24 @@ public class Db extends SQLiteOpenHelper {
     public Map<Long, List<double[]>> daySets(String date) {
         Map<Long, List<double[]>> sets = new HashMap<>();
         try (Cursor c = getReadableDatabase().rawQuery(
-                "SELECT en.exercise_id, en.weight, en.reps " + MINE + " AND en.date = ? ORDER BY en.id",
+                "SELECT en.exercise_id, en.weight, en.reps, en.warm, en.slot " + MINE + " AND en.date = ? ORDER BY en.id",
                 new String[]{uid(), date})) {
             while (c.moveToNext()) {
                 sets.computeIfAbsent(c.getLong(0), k -> new ArrayList<>())
-                        .add(new double[]{c.getDouble(1), c.getInt(2)});
+                        .add(new double[]{c.getDouble(1), c.getInt(2), c.getInt(3), c.getLong(4)});
             }
         }
         return sets;
     }
 
     public double[] lastSet(long exerciseId) {
+        return lastSet(exerciseId,today());
+    }
+
+    public double[] lastSet(long exerciseId,String day) {
         try (Cursor c = getReadableDatabase().rawQuery(
-                "SELECT weight, reps FROM entry WHERE exercise_id = ? ORDER BY id DESC LIMIT 1",
-                new String[]{String.valueOf(exerciseId)})) {
+                "SELECT weight, reps FROM entry WHERE exercise_id = ? AND warm = 0 AND date <= ? ORDER BY date DESC, id DESC LIMIT 1",
+                new String[]{String.valueOf(exerciseId), day})) {
             return c.moveToFirst() ? new double[]{c.getDouble(0), c.getInt(1)} : null;
         }
     }
@@ -364,14 +372,14 @@ public class Db extends SQLiteOpenHelper {
 
     public Cursor entries(long exerciseId) {
         return getReadableDatabase().rawQuery(
-                "SELECT id, date, weight, reps FROM entry WHERE exercise_id = ? ORDER BY date DESC, id",
+                "SELECT id, date, weight, reps, warm, rir, note FROM entry WHERE exercise_id = ? ORDER BY date DESC, id",
                 new String[]{String.valueOf(exerciseId)});
     }
 
     public List<Double> progressByDate(long exerciseId) {
-        return doubles("SELECT CASE WHEN (SELECT MAX(weight) FROM entry WHERE exercise_id = ?1) > 0 "
+        return doubles("SELECT CASE WHEN (SELECT MAX(weight) FROM entry WHERE exercise_id = ?1 AND warm = 0) > 0 "
                         + "THEN MAX(weight) ELSE MAX(reps) END "
-                        + "FROM entry WHERE exercise_id = ?1 GROUP BY date ORDER BY date",
+                        + "FROM entry WHERE exercise_id = ?1 AND warm = 0 GROUP BY date ORDER BY date",
                 String.valueOf(exerciseId));
     }
 
@@ -394,18 +402,18 @@ public class Db extends SQLiteOpenHelper {
 
     public Cursor stats() {
         return getReadableDatabase().rawQuery(
-                "SELECT COUNT(DISTINCT en.date), COUNT(*), COALESCE(SUM(en.weight * en.reps), 0) " + MINE,
-                new String[]{uid()});
+                "SELECT (SELECT COUNT(*) FROM workout_days WHERE owner=?), COUNT(*), COALESCE(SUM(en.weight * en.reps), 0) " + MINE,
+                new String[]{uid(),uid()});
     }
 
     public int workoutsThisWeek() {
         return (int) DatabaseUtils.longForQuery(getReadableDatabase(),
-                "SELECT COUNT(DISTINCT en.date) " + MINE + " AND en.date >= ?",
-                new String[]{uid(), LocalDate.now().with(DayOfWeek.MONDAY).toString()});
+                "SELECT COUNT(*) FROM workout_days WHERE owner=? AND day>=? AND day<=?",
+                new String[]{uid(), LocalDate.now().with(DayOfWeek.MONDAY).toString(),today()});
     }
 
     public long daysSinceLastWorkout() {
-        String last = DatabaseUtils.stringForQuery(getReadableDatabase(), "SELECT MAX(en.date) " + MINE, new String[]{uid()});
+        String last = DatabaseUtils.stringForQuery(getReadableDatabase(), "SELECT MAX(day) FROM workout_days WHERE owner=?", new String[]{uid()});
         return last == null ? -1 : ChronoUnit.DAYS.between(LocalDate.parse(last), LocalDate.now());
     }
 
@@ -452,8 +460,8 @@ public class Db extends SQLiteOpenHelper {
 
     public Cursor foods(String date) {
         return getReadableDatabase().rawQuery(
-                "SELECT id, name, grams, kcal * grams / 100, protein * grams / 100, fat * grams / 100, carbs * grams / 100 "
-                        + "FROM food WHERE user_id = ? AND date = ? ORDER BY id", new String[]{uid(), date});
+                "SELECT id, name, grams, kcal * grams / 100, protein * grams / 100, fat * grams / 100, carbs * grams / 100, meal "
+                        + "FROM food WHERE user_id = ? AND date = ? ORDER BY meal,id", new String[]{uid(), date});
     }
 
     public Set<String> foodDates() {
