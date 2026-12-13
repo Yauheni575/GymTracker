@@ -29,26 +29,32 @@ final class Cloud {
         return post(register ? "/api/auth/register" : "/api/auth/login", null, body).getString("token");
     }
 
+    static void erase(String token, String password) throws IOException, JSONException {
+        JSONObject result = post("/api/account/delete", token, new JSONObject().put("password", password));
+        if (!result.optBoolean("deleted")) throw new IOException("Сервер не подтвердил удаление");
+    }
+
     static JSONObject sync(String token, JSONObject changes) throws IOException, JSONException {
         return post("/api/sync", token, changes);
     }
 
     private static JSONObject post(String path, String token, JSONObject body) throws IOException, JSONException {
         HttpURLConnection c = (HttpURLConnection) new URL(API + path).openConnection();
+        c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(20000);
         c.setReadTimeout(90000);
         c.setRequestMethod("POST");
         c.setDoOutput(true);
         c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-        c.setRequestProperty("User-Agent", "GymTracker/2.1 (Android)");
+        c.setRequestProperty("User-Agent", "GymTracker/" + BuildConfig.VERSION_NAME + " (Android)");
         if (token != null) c.setRequestProperty("Authorization", "Bearer " + token);
         try {
             try (OutputStream out = c.getOutputStream()) {
                 out.write(body.toString().getBytes(StandardCharsets.UTF_8));
             }
             int code = c.getResponseCode();
-            String text = read(code < 400 ? c.getInputStream() : c.getErrorStream());
-            if (code < 400) return new JSONObject(text);
+            String text = read(code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream());
+            if (code >= 200 && code < 300) return new JSONObject(text);
             String detail = detail(text);
             if (code == 401) throw new Unauthorized(detail != null ? detail : "Войдите в облако заново");
             throw new IOException(detail != null ? detail : "Ошибка сервера " + code);

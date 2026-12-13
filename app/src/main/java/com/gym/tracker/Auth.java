@@ -22,13 +22,24 @@ final class Auth {
         return Db.get(context).login();
     }
 
+    static final int ROUNDS = 600_000;
+
+    static String passwordError(String password) {
+        if (password.codePointCount(0, password.length()) < 15 || password.trim().isEmpty())
+            return "Используйте парольную фразу от 15 символов";
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
+            return "Максимум 72 байта. Сократите парольную фразу";
+        return null;
+    }
+
     static String register(Context context, String login, String password) {
         if (!login.matches("[a-z0-9._-]{3,20}")) return "Логин: 3–20 латинских букв, цифр или символов . _ -";
-        if (password.length() < 6) return "Пароль должен быть не короче 6 символов";
+        String error = passwordError(password);
+        if (error != null) return error;
         byte[] salt = new byte[16];
         RANDOM.nextBytes(salt);
         Db db = Db.get(context);
-        long id = db.createUser(login, encode(salt), encode(hash(password, salt)));
+        long id = db.createUser(login, encode(salt), "v2:" + encode(hash(password, salt, ROUNDS)));
         if (id == -1) return "Такой логин уже занят";
         db.startSession(id);
         return null;
@@ -37,9 +48,13 @@ final class Auth {
     static String login(Context context, String login, String password) {
         Db db = Db.get(context);
         String[] stored = db.credentials(login);
-        if (stored == null) return WRONG;
-        Base64.Decoder decoder = Base64.getDecoder();
-        if (!MessageDigest.isEqual(decoder.decode(stored[2]), hash(password, decoder.decode(stored[1])))) return WRONG;
+        if (!matches(stored, password)) return WRONG;
+        if (!stored[2].startsWith("v2:")) {
+            byte[] salt = Base64.getDecoder().decode(stored[1]);
+            String upgraded = "v2:" + encode(hash(password, salt, ROUNDS));
+            db.getWritableDatabase().execSQL("UPDATE users SET hash=? WHERE id=? AND hash=?",
+                    new Object[]{upgraded, stored[0], stored[2]});
+        }
         db.startSession(Long.parseLong(stored[0]));
         return null;
     }
@@ -48,10 +63,18 @@ final class Auth {
         Db.get(context).endSession();
     }
 
-    private static byte[] hash(String password, byte[] salt) {
+    static boolean matches(String[] stored, String password) {
+        if (stored == null) return false;
+        Base64.Decoder decoder = Base64.getDecoder();
+        boolean current = stored[2].startsWith("v2:");
+        byte[] expected = decoder.decode(current ? stored[2].substring(3) : stored[2]);
+        return MessageDigest.isEqual(expected, hash(password, decoder.decode(stored[1]), current ? ROUNDS : 50_000));
+    }
+
+    static byte[] hash(String password, byte[] salt, int rounds) {
         try {
             return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-                    .generateSecret(new PBEKeySpec(password.toCharArray(), salt, 50_000, 256))
+                    .generateSecret(new PBEKeySpec(password.toCharArray(), salt, rounds, 256))
                     .getEncoded();
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException(e);

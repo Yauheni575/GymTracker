@@ -27,8 +27,8 @@ public class Db extends SQLiteOpenHelper {
     private static final int ALL_DAYS = 127;
     private static Db instance;
 
-    private long userId = -1;
-    private String login;
+    private volatile long userId = -1;
+    private volatile String login;
 
     private Db(Context context) {
         super(context, "tracker.db", null, 7);
@@ -38,6 +38,7 @@ public class Db extends SQLiteOpenHelper {
         if (instance == null) {
             instance = new Db(context.getApplicationContext());
             instance.loadSession();
+            Sync.protectExisting(instance);
             Legacy.migrate(context.getApplicationContext(), instance);
         }
         return instance;
@@ -125,7 +126,7 @@ public class Db extends SQLiteOpenHelper {
         }
     }
 
-    public void startSession(long id) {
+    public synchronized void startSession(long id) {
         ContentValues v = new ContentValues();
         v.put("id", 1);
         v.put("user_id", id);
@@ -133,7 +134,27 @@ public class Db extends SQLiteOpenHelper {
         loadSession();
     }
 
-    public void endSession() {
+    synchronized void eraseLocal(Context context, long owner) {
+        if (owner <= 0 || owner != userId) throw new IllegalStateException();
+        SQLiteDatabase sql = getWritableDatabase();
+        String[] user = {String.valueOf(owner)};
+        sql.beginTransaction();
+        try {
+            sql.execSQL("UPDATE sync_flag SET applying=1");
+            sql.delete("tombstone", "user_id=?", user);
+            if (sql.delete("users", "id=?", user) != 1) throw new IllegalStateException();
+            sql.execSQL("UPDATE sync_flag SET applying=0");
+            if (!context.getSharedPreferences("gym3_" + owner, Context.MODE_PRIVATE).edit().clear().commit())
+                throw new IllegalStateException();
+            sql.setTransactionSuccessful();
+        } finally {
+            sql.endTransaction();
+        }
+        userId = -1;
+        login = null;
+    }
+
+    public synchronized void endSession() {
         getWritableDatabase().delete("session", null, null);
         userId = -1;
         login = null;

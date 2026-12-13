@@ -281,6 +281,46 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <LinearLayout
+            style="@style/HomePanel"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="0dp">
+
+            <TextView style="@style/PanelHeading" android:text="Данные и приватность" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Программы и кардио можно перенести через зашифрованный файл."
+                android:textColor="?attr/colorOnSurfaceVariant" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/backup_save"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Создать резервную копию" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/backup_read"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Восстановить из файла" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/privacy"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Конфиденциальность" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/erase"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/colorError"
+                android:text="Удалить аккаунт" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/account"
             android:layout_width="match_parent"

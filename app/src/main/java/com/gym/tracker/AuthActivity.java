@@ -20,6 +20,7 @@ public class AuthActivity extends AppCompatActivity {
         Palette.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_auth);
+        findViewById(R.id.privacy_link).setOnClickListener(v -> DataControls.privacy(this));
         register = getIntent().getBooleanExtra("register", false);
         findViewById(R.id.primary).setOnClickListener(v -> submit());
         findViewById(R.id.secondary).setOnClickListener(v -> {
@@ -44,7 +45,9 @@ public class AuthActivity extends AppCompatActivity {
         ((MaterialButton) findViewById(R.id.secondary)).setText(register
                 ? "Уже есть аккаунт? Войти"
                 : answered ? "Нет аккаунта? Создать" : "Нет аккаунта? Пройти анкету");
-        ((TextInputLayout) findViewById(R.id.password_box)).setError(null);
+        TextInputLayout box = findViewById(R.id.password_box);
+        box.setError(null);
+        box.setHelperText(register ? "От 15 символов, до 72 байт" : null);
     }
 
     private void submit() {
@@ -52,14 +55,22 @@ public class AuthActivity extends AppCompatActivity {
         EditText passwordField = findViewById(R.id.password);
         String login = loginField.getText().toString().trim().toLowerCase(Locale.ROOT);
         String password = passwordField.getText().toString();
-        String error = register ? Auth.register(this, login, password) : Auth.login(this, login, password);
-        ((TextInputLayout) findViewById(R.id.password_box)).setError(error);
-        if (error != null) return;
-
+        boolean create = register;
         Coach.Person person = answers();
-        if (register && person != null) Db.get(this).saveProfile(person);
-        startActivity(new Intent(this, MainActivity.class).putExtra("chooseProgram",register)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        findViewById(R.id.primary).setEnabled(false);
+        findViewById(R.id.secondary).setEnabled(false);
+        new Thread(() -> {
+            String error = create ? Auth.register(this, login, password) : Auth.login(this, login, password);
+            if (error == null && create && person != null) Db.get(this).saveProfile(person);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                findViewById(R.id.primary).setEnabled(true);
+                findViewById(R.id.secondary).setEnabled(true);
+                ((TextInputLayout) findViewById(R.id.password_box)).setError(error);
+                if (error == null) startActivity(new Intent(this, MainActivity.class).putExtra("chooseProgram", create)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            });
+        }).start();
     }
 
     private Coach.Person answers() {

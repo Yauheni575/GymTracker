@@ -14,7 +14,8 @@ android {
         applicationId = 'com.gym.tracker'
         minSdk = 27
         targetSdk = 34
-        versionCode = 10
+        testInstrumentationRunner = "com.gym.tracker.PrivacyChecks"
+        versionCode = 11
         versionName = '2.0'
     }
 
@@ -39,6 +40,7 @@ android {
             buildConfigField 'String', 'API_URL', '"https://gymtracker-api-rype.onrender.com"'
         }
         debug {
+            applicationIdSuffix = ".checks"
             buildConfigField 'String', 'API_URL', '"http://10.0.2.2:8080"'
         }
     }

@@ -66,7 +66,15 @@ final class Sync {
         }
     }
 
-    static void link(Db db, String login, String token) {
+    static void link(Db db, long owner, String login, String token) throws IOException {
+        String sealed = SessionVault.seal(owner, login, token);
+        synchronized (db) {
+            check(db, owner);
+            linkSealed(db, login, sealed);
+        }
+    }
+
+    private static void linkSealed(Db db, String login, String token) {
         SQLiteDatabase w = db.getWritableDatabase();
         String[] user = {uid(db)};
         w.beginTransaction();
@@ -76,7 +84,7 @@ final class Sync {
             v.put("login", login);
             v.put("token", token);
             v.put("cursor", 0);
-            w.insertWithOnConflict("cloud", null, v, SQLiteDatabase.CONFLICT_REPLACE);
+            if (w.insertWithOnConflict("cloud", null, v, SQLiteDatabase.CONFLICT_REPLACE) < 0) throw new IllegalStateException();
             w.execSQL("UPDATE exercise SET dirty = 1 WHERE user_id = ?", user);
             w.execSQL("UPDATE entry SET dirty = 1 WHERE exercise_id IN (SELECT id FROM exercise WHERE user_id = ?)", user);
             w.execSQL("UPDATE food SET dirty = 1 WHERE user_id = ?", user);
@@ -88,16 +96,45 @@ final class Sync {
         }
     }
 
-    static void unlink(Db db) {
-        db.getWritableDatabase().delete("cloud", "user_id = ?", new String[]{uid(db)});
+    static void unlink(Db db, long owner) {
+        db.getWritableDatabase().delete("cloud", "user_id = ?", new String[]{String.valueOf(owner)});
     }
 
-    static void run(Db db) throws IOException, JSONException {
-        String[] account = account(db);
-        if (account == null) return;
-        JSONObject sent = changes(db, Long.parseLong(account[2]));
-        JSONObject got = Cloud.sync(account[1], sent);
-        apply(db, sent, got);
+    static void check(Db db, long owner) throws IOException {
+        if (owner <= 0 || db.userId() != owner) throw new IOException("Профиль изменился");
+    }
+
+    static void protectExisting(Db db) {
+        SQLiteDatabase sql = db.getWritableDatabase();
+        try (Cursor c = sql.rawQuery("SELECT user_id,login,token FROM cloud", null)) {
+            while (c.moveToNext()) {
+                if (c.getString(2).startsWith(SessionVault.PREFIX)) continue;
+                try {
+                    String sealed = SessionVault.seal(c.getLong(0), c.getString(1), c.getString(2));
+                    sql.execSQL("UPDATE cloud SET token=? WHERE user_id=? AND token=?",
+                            new Object[]{sealed, c.getLong(0), c.getString(2)});
+                } catch (IOException e) {
+                    unlink(db, c.getLong(0));
+                }
+            }
+        }
+    }
+
+    static void run(Db db, long owner) throws IOException, JSONException {
+        String[] account;
+        JSONObject sent;
+        synchronized (db) {
+            check(db, owner);
+            account = account(db);
+            if (account == null) throw new IOException("Подключите облако");
+            sent = changes(db, Long.parseLong(account[2]));
+        }
+        JSONObject got = Cloud.sync(SessionVault.open(owner, account[0], account[1]), sent);
+        synchronized (db) {
+            check(db, owner);
+            if (!java.util.Arrays.equals(account, account(db))) throw new IOException("Подключение изменилось");
+            apply(db, sent, got);
+        }
     }
 
     static JSONObject changes(Db db, long cursor) throws JSONException {
@@ -119,7 +156,7 @@ final class Sync {
                         .put("name", c.getString(2)).put("grams", c.getDouble(3)).put("kcal", c.getDouble(4))
                         .put("protein", c.getDouble(5)).put("fat", c.getDouble(6)).put("carbs", c.getDouble(7))
                         .put("code", c.isNull(8) ? JSONObject.NULL : c.getString(8)).put("deleted", false));
-        try (Cursor c = r.rawQuery("SELECT kind, uuid FROM tombstone WHERE user_id = ? OR user_id IS NULL",
+        try (Cursor c = r.rawQuery("SELECT kind, uuid FROM tombstone WHERE user_id = ?",
                 new String[]{u})) {
             while (c.moveToNext()) {
                 JSONObject gone = new JSONObject().put("uuid", c.getString(1)).put("deleted", true);
@@ -171,8 +208,10 @@ final class Sync {
             JSONArray list = sent.getJSONArray(kind[0]);
             for (int i = 0; i < list.length(); i++) {
                 String uuid = list.getJSONObject(i).getString("uuid");
-                w.execSQL("UPDATE " + kind[1] + " SET dirty = 0 WHERE uuid = ?", new Object[]{uuid});
-                w.delete("tombstone", "kind = ? AND uuid = ?", new String[]{kind[1], uuid});
+                String owned = kind[1].equals("entry")
+                        ? "exercise_id IN (SELECT id FROM exercise WHERE user_id=?)" : "user_id=?";
+                w.execSQL("UPDATE " + kind[1] + " SET dirty=0 WHERE uuid=? AND " + owned, new Object[]{uuid,u});
+                w.delete("tombstone", "kind=? AND uuid=? AND user_id=?", new String[]{kind[1], uuid, u});
             }
         }
         JSONArray weights = sent.getJSONArray("bodyWeights");
@@ -201,7 +240,7 @@ final class Sync {
             v.put("name", e.getString("name"));
             v.put("favorite", e.getInt("favorite"));
             v.put("dirty", 0);
-            if (w.update("exercise", v, "uuid = ?", new String[]{uuid}) == 0) {
+            if (w.update("exercise", v, "uuid=? AND user_id=?", new String[]{uuid, String.valueOf(user)}) == 0) {
                 v.put("uuid", uuid);
                 v.put("user_id", user);
                 w.insertOrThrow("exercise", null, v);
@@ -214,7 +253,7 @@ final class Sync {
             JSONObject e = list.getJSONObject(i);
             String uuid = e.getString("uuid");
             if (e.getBoolean("deleted")) {
-                w.delete("entry", "uuid = ?", new String[]{uuid});
+                w.delete("entry", "uuid=? AND exercise_id IN (SELECT id FROM exercise WHERE user_id=?)", new String[]{uuid,u});
                 continue;
             }
             long exercise;
@@ -230,7 +269,7 @@ final class Sync {
             v.put("weight", e.getDouble("weight"));
             v.put("reps", e.getInt("reps"));
             v.put("dirty", 0);
-            if (w.update("entry", v, "uuid = ?", new String[]{uuid}) == 0) {
+            if (w.update("entry", v, "uuid=? AND exercise_id IN (SELECT id FROM exercise WHERE user_id=?)", new String[]{uuid,u}) == 0) {
                 v.put("uuid", uuid);
                 w.insertOrThrow("entry", null, v);
             }
@@ -271,7 +310,7 @@ final class Sync {
             v.put("carbs", f.getDouble("carbs"));
             v.put("code", f.isNull("code") ? null : f.getString("code"));
             v.put("dirty", 0);
-            if (w.update("food", v, "uuid = ?", new String[]{uuid}) == 0) {
+            if (w.update("food", v, "uuid=? AND user_id=?", new String[]{uuid, String.valueOf(user)}) == 0) {
                 v.put("uuid", uuid);
                 v.put("user_id", user);
                 w.insertOrThrow("food", null, v);

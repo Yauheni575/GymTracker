@@ -28,6 +28,8 @@ public class ProfileFragment extends Fragment {
 
     private final ExecutorService net = Executors.newSingleThreadExecutor();
     private Db db;
+    private final DataControls data = new DataControls(this);
+    private String pending;
 
     public ProfileFragment() {
         super(R.layout.fragment_profile);
@@ -36,6 +38,7 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         db = Db.get(requireContext());
+        data.bind(view);
         MaterialButtonToggleGroup themes = view.findViewById(R.id.themes);
         themes.check(Palette.isBeige(requireContext()) ? R.id.beige_theme : R.id.blue_theme);
         themes.addOnButtonCheckedListener((group, id, checked) -> {
@@ -49,6 +52,7 @@ public class ProfileFragment extends Fragment {
         view.findViewById(R.id.logout).setOnClickListener(v -> {
             Rest.cancel(requireContext());
             Auth.logout(requireContext());
+            GymWidget.refresh(requireContext());
             startActivity(new Intent(requireContext(), AuthActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         });
@@ -57,7 +61,7 @@ public class ProfileFragment extends Fragment {
             else sync();
         });
         view.findViewById(R.id.cloud_off).setOnClickListener(v -> {
-            Sync.unlink(db);
+            Sync.unlink(db, db.userId());
             showCloud(null);
         });
     }
@@ -65,8 +69,9 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        if (db.userId() < 1) return;
         load();
-        showCloud(null);
+        showCloud(pending);
     }
 
     @Override
@@ -77,6 +82,9 @@ public class ProfileFragment extends Fragment {
 
     private void showCloud(String busy) {
         View v = requireView();
+        for (int id : new int[]{R.id.logout, R.id.backup_save, R.id.backup_read, R.id.erase, R.id.blue_theme, R.id.beige_theme}) {
+            v.findViewById(id).setEnabled(busy == null);
+        }
         String[] account = Sync.account(db);
         MaterialButton action = v.findViewById(R.id.cloud_sync);
         action.setText(account == null ? "Подключить" : "Синхронизировать");
@@ -98,7 +106,7 @@ public class ProfileFragment extends Fragment {
         login.setText(Auth.user(requireContext()));
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Облако GymTracker")
-                .setMessage("Войдите или создайте аккаунт, чтобы хранить данные на сервере и переносить их между телефонами.")
+                .setMessage("В облако попадут анкета, вес, упражнения, подходы и питание. Для нового аккаунта нужна фраза от 15 символов.")
                 .setView(form)
                 .setPositiveButton("Войти", (d, w) -> connect(false, login, password))
                 .setNeutralButton("Создать аккаунт", (d, w) -> connect(true, login, password))
@@ -113,38 +121,58 @@ public class ProfileFragment extends Fragment {
             Toast.makeText(requireContext(), "Логин от 3 символов, пароль от 6", Toast.LENGTH_LONG).show();
             return;
         }
-        background("Подключение… сервер может просыпаться до минуты", () -> {
-            Sync.link(db, login, Cloud.token(register, login, password));
-            Sync.run(db);
+        if (register && Auth.passwordError(password) != null) {
+            Toast.makeText(requireContext(), Auth.passwordError(password), Toast.LENGTH_LONG).show();
+            return;
+        }
+        long owner = db.userId();
+        background("Подключение… сервер может просыпаться до минуты", "Синхронизировано", () -> {
+            Sync.link(db, owner, login, Cloud.token(register, login, password));
+            Sync.run(db, owner);
         });
     }
 
     private void sync() {
-        background("Синхронизация… сервер может просыпаться до минуты", () -> Sync.run(db));
+        long owner = db.userId();
+        background("Синхронизация… сервер может просыпаться до минуты", "Синхронизировано", () -> Sync.run(db, owner));
     }
 
-    private void background(String busy, Job job) {
+    void background(String busy, String success, Job job) {
+        if (pending != null) return;
+        long owner = db.userId();
+        String[] initial = Sync.account(db);
+        pending = busy;
         showCloud(busy);
+        View view = requireView();
         net.execute(() -> {
             String error = null;
             try {
+                Sync.check(db, owner);
                 job.run();
             } catch (Cloud.Unauthorized e) {
-                Sync.unlink(db);
+                synchronized (db) {
+                    if (db.userId() == owner && java.util.Arrays.equals(initial, Sync.account(db))) Sync.unlink(db, owner);
+                }
                 error = e.getMessage();
             } catch (IOException e) {
                 error = e.getMessage() == null ? "Нет связи с сервером" : e.getMessage();
             } catch (Exception e) {
-                error = "Не удалось синхронизировать: " + e.getMessage();
+                error = "Не удалось завершить операцию. Проверьте данные и повторите.";
             }
-            String message = error == null ? "Синхронизировано" : error;
-            View view = getView();
-            if (view == null) return;
-            view.post(() -> {
-                if (!isAdded()) return;
-                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+            boolean done = error == null;
+            String message = done ? success : error;
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                pending = null;
+                if (!isAdded() || view != getView()) return;
+                if (db.userId() < 1) {
+                    data.signedOut();
+                    return;
+                }
+                if (db.userId() != owner) return;
+                if (message != null) Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
                 load();
                 showCloud(null);
+                if (done) data.finished();
             });
         });
     }
