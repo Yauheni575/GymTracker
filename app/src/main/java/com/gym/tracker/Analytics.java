@@ -96,7 +96,7 @@ final class Analytics {
                 LocalDate day = now.minusDays(83 - j*7 - i);
                 int count = activity.getOrDefault(day.toString(),0);
                 TextView cell = new TextView(ctx);
-                cell.setBackgroundColor(ctx.getColor(count == 0 ? R.color.surface_highest : count < 10 ? R.color.primary_container : R.color.primary));
+                cell.setBackgroundColor(Palette.color(ctx, count == 0 ? Palette.SURFACE_HIGHEST : count < 10 ? Palette.PRIMARY_CONTAINER : Palette.PRIMARY));
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,a.dp(17),1);
                 lp.setMargins(3,3,3,3);
                 cell.setContentDescription(Coach.day(day.toString()) + " · " + count);

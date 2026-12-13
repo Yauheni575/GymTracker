@@ -8,7 +8,7 @@
         android:layout_width="12dp"
         android:layout_height="12dp"
         android:background="@drawable/bg_circle"
-        android:backgroundTint="@color/muscle_hot" />
+        android:backgroundTint="?attr/gymMuscleHot" />
 
     <TextView
         android:layout_width="wrap_content"
@@ -22,7 +22,7 @@
         android:layout_width="12dp"
         android:layout_height="12dp"
         android:background="@drawable/bg_circle"
-        android:backgroundTint="@color/muscle_warm" />
+        android:backgroundTint="?attr/gymMuscleWarm" />
 
     <TextView
         android:layout_width="wrap_content"

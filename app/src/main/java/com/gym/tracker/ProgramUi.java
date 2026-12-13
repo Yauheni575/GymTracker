@@ -79,20 +79,20 @@ final class ProgramUi {
         if (p.mode() != 0 && !p.group().equals(Plans.DEFAULT)) {
             android.text.SpannableString caption = new android.text.SpannableString(title + "\n" + p.group());
             caption.setSpan(new android.text.style.RelativeSizeSpan(0.75f),title.length()+1,caption.length(),0);
-            caption.setSpan(new android.text.style.ForegroundColorSpan(ctx.getColor(R.color.on_surface_variant)),title.length()+1,caption.length(),0);
+            caption.setSpan(new android.text.style.ForegroundColorSpan(Palette.color(ctx, Palette.ON_SURFACE_VARIANT)),title.length()+1,caption.length(),0);
             name.setText(caption);
         }
         name.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         name.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         name.setTextSize(17);
         TextView change = label(row,"Программа  ›");
-        change.setTextColor(ctx.getColor(R.color.primary));
+        change.setTextColor(Palette.color(ctx, Palette.PRIMARY));
         change.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         change.setGravity(android.view.Gravity.END | android.view.Gravity.CENTER_VERTICAL);
         change.setMinHeight(Math.round(48 * ctx.getResources().getDisplayMetrics().density));
         change.setPadding(Math.round(10 * ctx.getResources().getDisplayMetrics().density),0,0,0);
         row.setOnClickListener(v -> menu());
-        row.setBackgroundResource(android.R.drawable.list_selector_background);
+        row.setBackgroundResource(R.drawable.bg_program_press);
         if (p.start() == 0) {
             primary(box, "Начать тренировку", () -> {
                 p.begin();

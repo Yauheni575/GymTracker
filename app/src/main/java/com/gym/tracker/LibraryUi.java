@@ -40,7 +40,7 @@ final class LibraryUi {
         d.getBehavior().setSkipCollapsed(true);
         TextView h = new TextView(ctx);
         h.setText(title);
-        h.setTextColor(ctx.getColor(R.color.on_surface));
+        h.setTextColor(Palette.color(ctx, Palette.ON_SURFACE));
         h.setTextSize(22);
         h.setTypeface(Typeface.DEFAULT_BOLD);
         h.setPadding(0,a.dp(10),0,a.dp(12));
@@ -72,7 +72,7 @@ final class LibraryUi {
             boolean on = p.mode() > 0 && program.equals(p.group());
             List<Plans.Day> days = p.days(program);
             TextView title = heading(card,program + (on ? "  ✓" : "   ›"));
-            if (on) title.setTextColor(ctx.getColor(R.color.primary));
+            if (on) title.setTextColor(Palette.color(ctx, Palette.PRIMARY));
             if (!on) {
                 List<String> names = new ArrayList<>();
                 for (Plans.Day day : days) names.add(day.weekday == 0 ? day.title : Plans.DAYS[day.weekday]);
@@ -101,14 +101,14 @@ final class LibraryUi {
                     if (preview.size() > 2) detail += "  +" + (preview.size()-2);
                     android.text.SpannableString caption = new android.text.SpannableString(heading + "\n" + detail);
                     caption.setSpan(new android.text.style.RelativeSizeSpan(0.82f),heading.length()+1,caption.length(),0);
-                    caption.setSpan(new android.text.style.ForegroundColorSpan(ctx.getColor(R.color.on_surface_variant)),heading.length()+1,caption.length(),0);
+                    caption.setSpan(new android.text.style.ForegroundColorSpan(Palette.color(ctx, Palette.ON_SURFACE_VARIANT)),heading.length()+1,caption.length(),0);
                     text.setText(caption);
                 }
                 text.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
                 text.setMinHeight(a.dp(54));
                 text.setGravity(Gravity.CENTER_VERTICAL);
                 if (active != null && day.id == active.id) {
-                    text.setTextColor(ctx.getColor(R.color.primary));
+                    text.setTextColor(Palette.color(ctx, Palette.PRIMARY));
                     text.setTypeface(Typeface.DEFAULT_BOLD);
                 }
                 text.setOnClickListener(v -> {
@@ -121,7 +121,7 @@ final class LibraryUi {
                 change.setTextSize(14);
                 change.setMinHeight(a.dp(48));
                 change.setGravity(Gravity.CENTER);
-                change.setTextColor(ctx.getColor(R.color.primary));
+                change.setTextColor(Palette.color(ctx, Palette.PRIMARY));
                 change.setOnClickListener(v -> { a.close(); editor.edit(day); });
             }
             action(card,"+ День",() -> { a.close(); editor.create(); });

@@ -17,6 +17,7 @@ public class ExerciseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Palette.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_exercise);
         db = Db.get(this);

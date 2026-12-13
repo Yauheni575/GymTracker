@@ -55,16 +55,16 @@ public class ChartView extends View {
     public ChartView(Context context, AttributeSet attrs) {
         super(context, attrs);
         dp = getResources().getDisplayMetrics().density;
-        primary = context.getColor(R.color.primary);
+        primary = Palette.color(context, Palette.PRIMARY);
         line.setColor(primary);
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeWidth(3 * dp);
         line.setStrokeJoin(Paint.Join.ROUND);
         line.setStrokeCap(Paint.Cap.ROUND);
         dot.setColor(primary);
-        grid.setColor(context.getColor(R.color.outline_variant));
+        grid.setColor(Palette.color(context, Palette.OUTLINE_VARIANT));
         grid.setStrokeWidth(dp);
-        text.setColor(context.getColor(R.color.on_surface_variant));
+        text.setColor(Palette.color(context, Palette.ON_SURFACE_VARIANT));
         text.setTextSize(12 * dp);
     }
 

@@ -31,6 +31,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Palette.apply(this);
         super.onCreate(savedInstanceState);
         if (Auth.user(this) == null) {
             startActivity(new Intent(this, OnboardingActivity.class));
@@ -118,9 +119,9 @@ public class MainActivity extends AppCompatActivity {
             LinearLayout item = (LinearLayout) nav.getChildAt(i);
             ImageView bubble = item.findViewById(R.id.bubble);
             TextView label = item.findViewById(R.id.label);
-            bubble.setImageTintList(ColorStateList.valueOf(getColor(on ? R.color.primary : R.color.on_surface_variant)));
+            bubble.setImageTintList(ColorStateList.valueOf(Palette.color(this, on ? Palette.PRIMARY : Palette.ON_SURFACE_VARIANT)));
             item.setSelected(on);
-            label.setTextColor(getColor(on ? R.color.primary : R.color.on_surface_variant));
+            label.setTextColor(Palette.color(this, on ? Palette.PRIMARY : Palette.ON_SURFACE_VARIANT));
             label.setTypeface(null, on ? Typeface.BOLD : Typeface.NORMAL);
         }
     }

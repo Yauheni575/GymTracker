@@ -57,6 +57,7 @@ public class OnboardingActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Palette.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_onboarding);
         mode = getIntent().getIntExtra(MODE, NEW);
@@ -140,8 +141,8 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void style(MaterialCardView card, boolean selected) {
-        card.setCardBackgroundColor(getColor(selected ? R.color.primary_container : R.color.surface_highest));
-        card.setStrokeColor(getColor(R.color.primary));
+        card.setCardBackgroundColor(Palette.color(this, selected ? Palette.PRIMARY_CONTAINER : Palette.SURFACE_HIGHEST));
+        card.setStrokeColor(Palette.color(this, Palette.PRIMARY));
         card.setStrokeWidth(selected ? Math.round(2 * getResources().getDisplayMetrics().density) : 0);
         View check = card.findViewById(R.id.check);
         if (check != null) check.setVisibility(selected ? View.VISIBLE : View.INVISIBLE);

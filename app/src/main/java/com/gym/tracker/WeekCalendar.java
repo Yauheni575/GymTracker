@@ -99,7 +99,7 @@ public class WeekCalendar extends LinearLayout {
             TextView t = new TextView(getContext());
             t.setText(name);
             t.setGravity(Gravity.CENTER);
-            t.setTextColor(getContext().getColor(R.color.on_surface_variant));
+            t.setTextColor(Palette.color(getContext(), Palette.ON_SURFACE_VARIANT));
             header.addView(t, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
         }
         addView(header);
@@ -121,13 +121,13 @@ public class WeekCalendar extends LinearLayout {
 
                 if (day.equals(selected)) {
                     number.setBackgroundResource(R.drawable.bg_circle);
-                    number.setBackgroundTintList(ColorStateList.valueOf(getContext().getColor(R.color.primary)));
-                    number.setTextColor(getContext().getColor(R.color.on_primary));
+                    number.setBackgroundTintList(ColorStateList.valueOf(Palette.color(getContext(), Palette.PRIMARY)));
+                    number.setTextColor(Palette.color(getContext(), Palette.ON_PRIMARY));
                 } else if (day.equals(today)) {
                     number.setBackgroundResource(R.drawable.bg_ring);
-                    number.setTextColor(getContext().getColor(R.color.primary));
+                    number.setTextColor(Palette.color(getContext(), Palette.PRIMARY));
                 } else {
-                    number.setTextColor(getContext().getColor(R.color.on_surface));
+                    number.setTextColor(Palette.color(getContext(), Palette.ON_SURFACE));
                 }
                 if (expanded && day.getMonth() != selected.getMonth()) cell.setAlpha(0.35f);
                 cell.findViewById(R.id.dot).setVisibility(marked.contains(day.toString()) ? VISIBLE : INVISIBLE);

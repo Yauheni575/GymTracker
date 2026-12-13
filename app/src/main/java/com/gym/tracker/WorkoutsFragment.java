@@ -169,8 +169,8 @@ public class WorkoutsFragment extends Fragment {
         Ui.drawing(row.findViewById(R.id.drawing),name,false);
         ImageView star = row.findViewById(R.id.star);
         star.setImageResource(favorite ? R.drawable.ic_star : R.drawable.ic_star_outline);
-        star.setImageTintList(ColorStateList.valueOf(requireContext().getColor(
-                favorite ? R.color.primary : R.color.on_surface_variant)));
+        star.setImageTintList(ColorStateList.valueOf(Palette.color(requireContext(),
+                favorite ? Palette.PRIMARY : Palette.ON_SURFACE_VARIANT)));
         star.setContentDescription(favorite ? "Убрать из избранного" : "Добавить в избранное");
         star.setOnClickListener(v -> {
             db.setFavorite(id, calendar.selected().getDayOfWeek(), !favorite);
@@ -185,7 +185,7 @@ public class WorkoutsFragment extends Fragment {
                 sets.add((s[2] == 1 ? "Разм. " : "") + Coach.shortSet(s[0], (int)s[1]));
             }
             info.setText(sets.isEmpty() ? "Пока без подходов в плане" : String.join("  ·  ",sets));
-            info.setTextColor(requireContext().getColor(R.color.primary));
+            info.setTextColor(Palette.color(requireContext(), Palette.PRIMARY));
         } else {
             info.setText("Пока без подходов");
         }
@@ -306,7 +306,7 @@ public class WorkoutsFragment extends Fragment {
             for (int i = 0; i < groups.getChildCount(); i++) {
                 MaterialCardView card = (MaterialCardView) groups.getChildAt(i);
                 boolean on = card.getTag().equals(group[0]);
-                card.setCardBackgroundColor(requireContext().getColor(on ? R.color.primary_container : R.color.surface_highest));
+                card.setCardBackgroundColor(Palette.color(requireContext(), on ? Palette.PRIMARY_CONTAINER : Palette.SURFACE_HIGHEST));
             }
 
             String query = search.getText().toString().trim();
@@ -344,8 +344,8 @@ public class WorkoutsFragment extends Fragment {
                 boolean favorite = favorites.contains(name);
                 ImageView star = item.findViewById(R.id.star);
                 star.setImageResource(favorite ? R.drawable.ic_star : R.drawable.ic_star_outline);
-                star.setImageTintList(ColorStateList.valueOf(requireContext().getColor(
-                        favorite ? R.color.primary : R.color.on_surface_variant)));
+                star.setImageTintList(ColorStateList.valueOf(Palette.color(requireContext(),
+                        favorite ? Palette.PRIMARY : Palette.ON_SURFACE_VARIANT)));
                 star.setContentDescription(favorite ? "Убрать из избранного" : "Добавить в избранное");
                 star.setOnClickListener(v -> {
                     db.toggleFavorite(name, weekday);

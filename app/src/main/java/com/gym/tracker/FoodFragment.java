@@ -136,9 +136,9 @@ public class FoodFragment extends Fragment {
         root.findViewById(R.id.hint).setVisibility(norm == 0 ? View.VISIBLE : View.GONE);
         ((RingView) root.findViewById(R.id.ring)).setProgress(norm > 0 ? eaten / (float) norm : 0);
 
-        macro(root, R.id.protein, "Белки", total[1], target[0], R.color.macro_protein);
-        macro(root, R.id.fat, "Жиры", total[2], target[1], R.color.macro_fat);
-        macro(root, R.id.carbs, "Углеводы", total[3], target[2], R.color.macro_carbs);
+        macro(root, R.id.protein, "Белки", total[1], target[0], Palette.MACRO_PROTEIN);
+        macro(root, R.id.fat, "Жиры", total[2], target[1], Palette.MACRO_FAT);
+        macro(root, R.id.carbs, "Углеводы", total[3], target[2], Palette.MACRO_CARBS);
     }
 
     private void macro(View root, int id, String label, double eaten, long target, int color) {
@@ -148,7 +148,7 @@ public class FoodFragment extends Fragment {
         Ui.text(view, R.id.target, target > 0 ? "из " + target + " г · осталось " + Math.max(0, target - Math.round(eaten)) + " г" : "");
         int percent = target > 0 ? (int) Math.min(100, Math.round(eaten * 100 / target)) : 0;
         LinearProgressIndicator bar = view.findViewById(R.id.bar);
-        bar.setIndicatorColor(requireContext().getColor(color));
+        bar.setIndicatorColor(Palette.color(requireContext(), color));
         bar.setProgressCompat(percent, true);
     }
 
@@ -270,7 +270,6 @@ public class FoodFragment extends Fragment {
             sheet.dismiss();
             load();
             Snackbar.make(requireView(), "Добавлено: " + Math.round(p.kcal * g / 100) + " ккал", Snackbar.LENGTH_LONG)
-                    .setAnchorView(R.id.add)
                     .setAction("Отменить", v -> {
                         db.deleteFood(id);
                         load();

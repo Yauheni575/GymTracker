@@ -20,11 +20,11 @@ public class RingView extends View {
         float stroke = 10 * getResources().getDisplayMetrics().density;
         track.setStyle(Paint.Style.STROKE);
         track.setStrokeWidth(stroke);
-        track.setColor(context.getColor(R.color.surface_lowest));
+        track.setColor(Palette.color(context, Palette.SURFACE_HIGHEST));
         arc.setStyle(Paint.Style.STROKE);
         arc.setStrokeWidth(stroke);
         arc.setStrokeCap(Paint.Cap.ROUND);
-        arc.setColor(context.getColor(R.color.primary));
+        arc.setColor(Palette.color(context, Palette.PRIMARY));
     }
 
     public void setProgress(float value) {

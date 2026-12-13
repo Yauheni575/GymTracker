@@ -43,9 +43,9 @@ public class MuscleMapView extends View {
 
     public MuscleMapView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        base.setColor(context.getColor(R.color.muscle_base));
-        hot.setColor(context.getColor(R.color.muscle_hot));
-        warm.setColor(context.getColor(R.color.muscle_warm));
+        base.setColor(Palette.color(context, Palette.MUSCLE_BASE));
+        hot.setColor(Palette.color(context, Palette.MUSCLE_HOT));
+        warm.setColor(Palette.color(context, Palette.MUSCLE_WARM));
         if (parts == null) parts = load(context);
     }
 

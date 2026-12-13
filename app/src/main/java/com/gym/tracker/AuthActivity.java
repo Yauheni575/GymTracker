@@ -17,6 +17,7 @@ public class AuthActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Palette.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_auth);
         register = getIntent().getBooleanExtra("register", false);

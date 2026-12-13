@@ -69,7 +69,7 @@ public class TipsFragment extends Fragment {
         if (mins > 0) {
             TextView actual = Panel.label(status,"Кардио сегодня · " + mins + " мин" + (distance > 0 ? " · " + Coach.kg(distance) + " км" : ""));
             actual.setTextSize(14);
-            actual.setTextColor(requireContext().getColor(R.color.primary));
+            actual.setTextColor(Palette.color(requireContext(), Palette.PRIMARY));
         }
         Ui.text(root, R.id.week_text, thisWeek + " из " + person.perWeek);
         if (plans.mode() != 2 && plans.enabled("nutrition")) {
@@ -81,7 +81,7 @@ public class TipsFragment extends Fragment {
             TextView hint = Panel.label(status, plans.mode() == 0 ? "Выберите программу для персональных подсказок."
                     : "Сегодня можно выбрать день программы вручную.");
             hint.setTextSize(13);
-            hint.setTextColor(requireContext().getColor(R.color.on_surface_variant));
+            hint.setTextColor(Palette.color(requireContext(), Palette.ON_SURFACE_VARIANT));
         } else {
             for (Cardio.Item item : Cardio.load(plans,null,selected.id)) {
                 exercises.addView(card(exercises,new Coach.Tip("fire","Кардио",item.label(),Coach.EXERCISE,null,null,Coach.NONE,null)));
@@ -129,13 +129,13 @@ public class TipsFragment extends Fragment {
         TextView trend = card.findViewById(R.id.trend);
         trend.setVisibility(tip.status == null ? View.GONE : View.VISIBLE);
         trend.setText(tip.status);
-        trend.setTextColor(requireContext().getColor(tip.trend == Coach.DOWN ? R.color.primary
-                : tip.trend == Coach.FLAT ? R.color.trend_flat : R.color.trend_up));
+        trend.setTextColor(Palette.color(requireContext(), tip.trend == Coach.DOWN ? Palette.PRIMARY
+                : tip.trend == Coach.FLAT ? Palette.TREND_FLAT : Palette.TREND_UP));
         TextView next = card.findViewById(R.id.next);
         next.setVisibility(tip.next == null ? View.GONE : View.VISIBLE);
         next.setText(tip.next);
         if (tip.section == Coach.STATUS) {
-            card.setStrokeColor(requireContext().getColor(R.color.primary));
+            card.setStrokeColor(Palette.color(requireContext(), Palette.PRIMARY));
             card.setStrokeWidth(Math.round(2 * getResources().getDisplayMetrics().density));
         }
         return card;
@@ -158,18 +158,18 @@ public class TipsFragment extends Fragment {
             label.setText(days[i]);
             label.setGravity(android.view.Gravity.CENTER);
             label.setTextSize(12);
-            label.setTextColor(requireContext().getColor(today ? R.color.primary : R.color.on_surface_variant));
+            label.setTextColor(Palette.color(requireContext(), today ? Palette.PRIMARY : Palette.ON_SURFACE_VARIANT));
             col.addView(label);
             TextView number = new TextView(requireContext());
             number.setText(String.valueOf(date.getDayOfMonth()));
             number.setGravity(android.view.Gravity.CENTER);
             number.setTextSize(14);
             number.setContentDescription(Coach.day(date.toString()) + (done ? ", тренировка выполнена" : ""));
-            number.setTextColor(requireContext().getColor(done ? R.color.on_primary : today ? R.color.primary : R.color.on_surface));
+            number.setTextColor(Palette.color(requireContext(), done ? Palette.ON_PRIMARY : today ? Palette.PRIMARY : Palette.ON_SURFACE));
             if (today || done) {
                 android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
                 pill.setCornerRadius(size / 3f);
-                pill.setColor(requireContext().getColor(done ? R.color.primary : R.color.primary_container));
+                pill.setColor(Palette.color(requireContext(), done ? Palette.PRIMARY : Palette.PRIMARY_CONTAINER));
                 number.setBackground(pill);
                 number.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             }

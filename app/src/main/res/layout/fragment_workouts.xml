@@ -25,9 +25,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.15"
                     android:text="Тренировки"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/on_surface" />
+                    style="@style/TabTitle" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/save_week"
                     style="@style/Widget.Material3.Button.TextButton"
@@ -63,7 +61,7 @@
                     app:icon="@drawable/ic_add"
                     app:iconGravity="textStart"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/outline_variant" />
+                    app:strokeColor="?attr/colorOutlineVariant" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/add"
                     style="@style/Widget.Material3.Button.OutlinedButton"
@@ -76,7 +74,7 @@
                     app:icon="@drawable/ic_add"
                     app:iconGravity="textStart"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/outline_variant" />
+                    app:strokeColor="?attr/colorOutlineVariant" />
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/program"

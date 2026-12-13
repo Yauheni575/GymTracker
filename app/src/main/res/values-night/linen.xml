@@ -1,0 +1,29 @@
+<resources>
+    <color name="press">#2979B1FF</color>
+    <color name="linen_primary">#E1C1A3</color>
+    <color name="linen_on_primary">#372516</color>
+    <color name="linen_primary_container">#513D2E</color>
+    <color name="linen_on_primary_container">#F5DFC9</color>
+    <color name="linen_primary_inverse">#73533D</color>
+    <color name="linen_secondary">#D0C4B4</color>
+    <color name="linen_on_secondary">#342C25</color>
+    <color name="linen_secondary_container">#463D32</color>
+    <color name="linen_on_secondary_container">#EFE4D7</color>
+    <color name="linen_surface">#191613</color>
+    <color name="linen_panel">#25211D</color>
+    <color name="linen_on_surface">#F6EFE5</color>
+    <color name="linen_surface_variant">#342E28</color>
+    <color name="linen_on_surface_variant">#C9BEB0</color>
+    <color name="linen_outline">#9D9080</color>
+    <color name="linen_outline_variant">#494036</color>
+    <color name="linen_surface_lowest">#15120F</color>
+    <color name="linen_surface_low">#211D19</color>
+    <color name="linen_surface_container">#28231E</color>
+    <color name="linen_surface_high">#312A24</color>
+    <color name="linen_surface_highest">#3A332B</color>
+    <color name="linen_muscle_base">#554C42</color>
+    <color name="linen_muscle_hot">#E1C1A3</color>
+    <color name="linen_muscle_warm">#977357</color>
+    <color name="linen_macro_protein">#E1C1A3</color>
+    <color name="linen_press">#26E1C1A3</color>
+</resources>

@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -35,6 +36,11 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         db = Db.get(requireContext());
+        MaterialButtonToggleGroup themes = view.findViewById(R.id.themes);
+        themes.check(Palette.isBeige(requireContext()) ? R.id.beige_theme : R.id.blue_theme);
+        themes.addOnButtonCheckedListener((group, id, checked) -> {
+            if (checked) Palette.select(requireActivity(), id == R.id.beige_theme);
+        });
         view.findViewById(R.id.log_weight).setOnClickListener(v -> weightDialog());
         view.findViewById(R.id.edit).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), OnboardingActivity.class)

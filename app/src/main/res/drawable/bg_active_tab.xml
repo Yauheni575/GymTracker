@@ -1,7 +1,7 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape>
-            <solid android:color="@color/primary_container" />
+            <solid android:color="?attr/colorPrimaryContainer" />
             <corners android:radius="36dp" />
         </shape>
     </item>

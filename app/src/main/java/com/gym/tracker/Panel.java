@@ -36,7 +36,7 @@ final class Panel {
         t.setText(text);
         t.setTextSize(15);
         t.setPadding(0, 14, 0, 14);
-        t.setTextColor(t.getContext().getColor(R.color.on_surface));
+        t.setTextColor(Palette.color(t.getContext(), Palette.ON_SURFACE));
         parent.addView(t);
         return t;
     }
@@ -45,7 +45,7 @@ final class Panel {
         MaterialButton b = new MaterialButton(parent.getContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         b.setText(text);
         b.setCornerRadius(Math.round(10 * b.getResources().getDisplayMetrics().density));
-        b.setStrokeColor(android.content.res.ColorStateList.valueOf(b.getContext().getColor(R.color.outline_variant)));
+        b.setStrokeColor(android.content.res.ColorStateList.valueOf(Palette.color(b.getContext(), Palette.OUTLINE_VARIANT)));
         b.setAllCaps(false);
         b.setOnClickListener(v -> click.run());
         parent.addView(b);
