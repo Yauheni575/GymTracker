@@ -119,9 +119,9 @@ public class MainActivity extends AppCompatActivity {
             LinearLayout item = (LinearLayout) nav.getChildAt(i);
             ImageView bubble = item.findViewById(R.id.bubble);
             TextView label = item.findViewById(R.id.label);
-            bubble.setImageTintList(ColorStateList.valueOf(Palette.color(this, on ? Palette.PRIMARY : Palette.ON_SURFACE_VARIANT)));
+            bubble.setImageTintList(ColorStateList.valueOf(Palette.color(this, on ? R.attr.gymTabText : Palette.ON_SURFACE_VARIANT)));
             item.setSelected(on);
-            label.setTextColor(Palette.color(this, on ? Palette.PRIMARY : Palette.ON_SURFACE_VARIANT));
+            label.setTextColor(Palette.color(this, on ? R.attr.gymTabText : Palette.ON_SURFACE_VARIANT));
             label.setTypeface(null, on ? Typeface.BOLD : Typeface.NORMAL);
         }
     }

@@ -33,13 +33,13 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/blue_theme"
                     style="@style/ThemeOption"
-                    android:text="Синяя"
+                    android:text="Синий"
                     app:iconTint="@color/primary" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/beige_theme"
                     style="@style/ThemeOption"
-                    android:text="Бежевая"
+                    android:text="Бежевый"
                     app:iconTint="@color/linen_primary" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
         </LinearLayout>
@@ -48,7 +48,7 @@
             style="?attr/materialCardViewFilledStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="12dp">
+            app:cardCornerRadius="?attr/gymCardRadius">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -139,7 +139,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp">
+            app:cardCornerRadius="?attr/gymCardRadius">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -193,7 +193,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp">
+            app:cardCornerRadius="?attr/gymCardRadius">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -236,7 +236,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp">
+            app:cardCornerRadius="?attr/gymCardRadius">
 
             <LinearLayout
                 android:layout_width="match_parent"

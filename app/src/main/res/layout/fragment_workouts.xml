@@ -60,7 +60,7 @@
                     android:text="Кардио"
                     app:icon="@drawable/ic_add"
                     app:iconGravity="textStart"
-                    app:cornerRadius="12dp"
+                    app:cornerRadius="?attr/gymActionRadius"
                     app:strokeColor="?attr/colorOutlineVariant" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/add"
@@ -73,7 +73,7 @@
                     android:text="Упражнение"
                     app:icon="@drawable/ic_add"
                     app:iconGravity="textStart"
-                    app:cornerRadius="12dp"
+                    app:cornerRadius="?attr/gymActionRadius"
                     app:strokeColor="?attr/colorOutlineVariant" />
             </LinearLayout>
             <LinearLayout
@@ -162,7 +162,7 @@
                 style="?attr/materialCardViewFilledStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="12dp">
+                app:cardCornerRadius="?attr/gymCardRadius">
 
                 <LinearLayout
                     android:layout_width="match_parent"

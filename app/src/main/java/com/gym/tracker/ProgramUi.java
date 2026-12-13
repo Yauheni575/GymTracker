@@ -86,7 +86,7 @@ final class ProgramUi {
         name.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         name.setTextSize(17);
         TextView change = label(row,"Программа  ›");
-        change.setTextColor(Palette.color(ctx, Palette.PRIMARY));
+        change.setTextColor(Palette.color(ctx, R.attr.gymProgramText));
         change.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         change.setGravity(android.view.Gravity.END | android.view.Gravity.CENTER_VERTICAL);
         change.setMinHeight(Math.round(48 * ctx.getResources().getDisplayMetrics().density));

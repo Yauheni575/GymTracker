@@ -44,7 +44,10 @@ final class Panel {
     static MaterialButton action(LinearLayout parent, String text, Runnable click) {
         MaterialButton b = new MaterialButton(parent.getContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         b.setText(text);
-        b.setCornerRadius(Math.round(10 * b.getResources().getDisplayMetrics().density));
+        android.util.TypedValue radius = new android.util.TypedValue();
+        if (b.getContext().getTheme().resolveAttribute(R.attr.gymButtonRadius, radius, true)) {
+            b.setCornerRadius(Math.round(radius.getDimension(b.getResources().getDisplayMetrics())));
+        }
         b.setStrokeColor(android.content.res.ColorStateList.valueOf(Palette.color(b.getContext(), Palette.OUTLINE_VARIANT)));
         b.setAllCaps(false);
         b.setOnClickListener(v -> click.run());

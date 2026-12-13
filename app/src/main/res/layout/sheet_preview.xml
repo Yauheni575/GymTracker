@@ -31,14 +31,17 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
-            app:cardCornerRadius="12dp">
+            app:cardCornerRadius="?attr/gymCardRadius">
 
             <ImageView
                 android:id="@+id/drawing"
                 android:layout_width="match_parent"
-                android:layout_height="230dp"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:maxHeight="286dp"
+                android:padding="8dp"
                 android:contentDescription="@null"
-                android:scaleType="centerCrop" />
+                android:scaleType="fitCenter" />
         </com.google.android.material.card.MaterialCardView>
 
         <TextView

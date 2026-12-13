@@ -60,8 +60,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                app:cardBackgroundColor="?attr/gymPanel"
-                app:cardCornerRadius="12dp">
+                app:cardBackgroundColor="?attr/gymSummary"
+                app:cardCornerRadius="?attr/gymSummaryRadius">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -96,7 +96,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:textAppearance="?attr/textAppearanceHeadlineMedium"
-                                    android:textColor="?attr/colorOnSurface"
+                                    android:textColor="?attr/gymSummaryText"
                                     android:textStyle="bold" />
 
                                 <TextView
@@ -104,7 +104,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:textAppearance="?attr/textAppearanceBodySmall"
-                                    android:textColor="?attr/colorOnSurface" />
+                                    android:textColor="?attr/gymSummaryText" />
                             </LinearLayout>
                         </FrameLayout>
 
@@ -120,14 +120,14 @@
                                 android:layout_height="wrap_content"
                                 android:text="Съедено"
                                 android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="?attr/colorOnSurface" />
+                                android:textColor="?attr/gymSummaryText" />
 
                             <TextView
                                 android:id="@+id/eaten"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceTitleLarge"
-                                android:textColor="?attr/colorOnSurface"
+                                android:textColor="?attr/gymSummaryText"
                                 android:textStyle="bold" />
 
                             <TextView
@@ -136,14 +136,14 @@
                                 android:layout_marginTop="12dp"
                                 android:text="Норма на день"
                                 android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="?attr/colorOnSurface" />
+                                android:textColor="?attr/gymSummaryText" />
 
                             <TextView
                                 android:id="@+id/norm"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceTitleLarge"
-                                android:textColor="?attr/colorOnSurface"
+                                android:textColor="?attr/gymSummaryText"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </LinearLayout>
@@ -156,7 +156,7 @@
                         android:layout_marginTop="8dp"
                         android:text="Укажите вес, рост и возраст в профиле — посчитаю норму"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="?attr/gymSummaryText" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -217,7 +217,7 @@
                 style="?attr/materialCardViewOutlinedStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="12dp">
+                app:cardCornerRadius="?attr/gymCardRadius">
 
                 <LinearLayout
                     android:layout_width="match_parent"

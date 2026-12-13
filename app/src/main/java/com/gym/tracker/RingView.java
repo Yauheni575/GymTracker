@@ -20,7 +20,7 @@ public class RingView extends View {
         float stroke = 10 * getResources().getDisplayMetrics().density;
         track.setStyle(Paint.Style.STROKE);
         track.setStrokeWidth(stroke);
-        track.setColor(Palette.color(context, Palette.SURFACE_HIGHEST));
+        track.setColor(Palette.color(context, R.attr.gymTrack));
         arc.setStyle(Paint.Style.STROKE);
         arc.setStrokeWidth(stroke);
         arc.setStrokeCap(Paint.Cap.ROUND);
