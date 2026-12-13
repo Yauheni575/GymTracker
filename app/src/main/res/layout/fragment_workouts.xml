@@ -52,7 +52,7 @@
                 android:layout_marginBottom="6dp">
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/add_cardio"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -60,11 +60,10 @@
                     android:text="Кардио"
                     app:icon="@drawable/ic_add"
                     app:iconGravity="textStart"
-                    app:cornerRadius="?attr/gymActionRadius"
-                    app:strokeColor="?attr/colorOutlineVariant" />
+                    app:cornerRadius="?attr/gymActionRadius" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/add"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1.26"
@@ -73,8 +72,7 @@
                     android:text="Упражнение"
                     app:icon="@drawable/ic_add"
                     app:iconGravity="textStart"
-                    app:cornerRadius="?attr/gymActionRadius"
-                    app:strokeColor="?attr/colorOutlineVariant" />
+                    app:cornerRadius="?attr/gymActionRadius" />
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/program"

@@ -135,8 +135,7 @@ public class TipsFragment extends Fragment {
         next.setVisibility(tip.next == null ? View.GONE : View.VISIBLE);
         next.setText(tip.next);
         if (tip.section == Coach.STATUS) {
-            card.setStrokeColor(Palette.color(requireContext(), Palette.PRIMARY));
-            card.setStrokeWidth(Math.round(2 * getResources().getDisplayMetrics().density));
+            card.setCardBackgroundColor(Palette.color(requireContext(), Palette.PRIMARY_CONTAINER));
         }
         return card;
     }
