@@ -106,7 +106,7 @@
         <item name="colorSurfaceContainerHigh">@color/linen_surface_high</item>
         <item name="colorSurfaceContainerHighest">@color/linen_surface_highest</item>
         <item name="android:statusBarColor">@color/linen_surface</item>
-        <item name="android:navigationBarColor">@color/linen_surface_container</item>
+        <item name="android:navigationBarColor">@color/linen_surface</item>
         <item name="gymDock">@color/linen_surface_high</item>
         <item name="gymTab">@color/linen_primary</item>
         <item name="gymTabText">@color/linen_on_primary</item>

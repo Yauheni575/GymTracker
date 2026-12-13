@@ -1,0 +1,9 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="bottom|fill_horizontal" android:height="12dp">
+        <shape>
+            <gradient android:angle="90"
+                android:startColor="?attr/colorSurface"
+                android:endColor="@android:color/transparent" />
+        </shape>
+    </item>
+</layer-list>
