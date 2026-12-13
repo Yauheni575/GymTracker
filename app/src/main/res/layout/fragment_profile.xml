@@ -174,7 +174,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/log_weight"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/ProfileAction"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Записать" />
@@ -215,7 +215,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/edit"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/ProfileAction"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Изменить" />
@@ -266,14 +266,14 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/cloud_off"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        style="@style/ProfileAction"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Отключить" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/cloud_sync"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/ProfileAction"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp" />
@@ -295,26 +295,26 @@
                 android:textColor="?attr/colorOnSurfaceVariant" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/backup_save"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/ProfileAction"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:text="Создать резервную копию" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/backup_read"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/ProfileAction"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Восстановить из файла" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/privacy"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/ProfileAction"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Конфиденциальность" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/erase"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/ProfileAction"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="?attr/colorError"
@@ -332,7 +332,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/logout"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/ProfileAction"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"

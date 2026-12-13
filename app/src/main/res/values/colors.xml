@@ -13,9 +13,9 @@
     <color name="panel">#FFFFFF</color>
     <color name="on_surface">#121924</color>
     <color name="surface_variant">#F1F4F8</color>
-    <color name="on_surface_variant">#526074</color>
+    <color name="on_surface_variant">#404E63</color>
     <color name="outline">#788599</color>
-    <color name="outline_variant">#D5DFEC</color>
+    <color name="outline_variant">#B5C5D9</color>
     <color name="surface_lowest">#FFFFFF</color>
     <color name="surface_low">#FAFBFD</color>
     <color name="surface_container">#F6F8FB</color>
