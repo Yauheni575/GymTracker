@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <dimen name="dock_clearance">84dp</dimen>
     <attr name="gymDock" format="color" />
     <attr name="gymTab" format="color" />
     <attr name="gymTabText" format="color" />
@@ -56,8 +57,8 @@
         <item name="android:windowLightStatusBar">@bool/light_bars</item>
         <item name="android:windowLightNavigationBar">@bool/light_bars</item>
         <item name="gymDock">@color/panel</item>
-        <item name="gymTab">@color/primary</item>
-        <item name="gymTabText">@color/on_primary</item>
+        <item name="gymTab">@color/primary_container</item>
+        <item name="gymTabText">@color/primary</item>
         <item name="gymSummary">@color/panel</item>
         <item name="gymSummaryText">@color/on_surface</item>
         <item name="gymTrack">@color/surface_highest</item>
@@ -107,9 +108,9 @@
         <item name="colorSurfaceContainerHighest">@color/linen_surface_highest</item>
         <item name="android:statusBarColor">@color/linen_surface</item>
         <item name="android:navigationBarColor">@color/linen_surface</item>
-        <item name="gymDock">@color/linen_surface_high</item>
-        <item name="gymTab">@color/linen_primary</item>
-        <item name="gymTabText">@color/linen_on_primary</item>
+        <item name="gymDock">@color/linen_panel</item>
+        <item name="gymTab">@color/linen_primary_container</item>
+        <item name="gymTabText">@color/linen_primary</item>
         <item name="gymSummary">@color/linen_primary_container</item>
         <item name="gymSummaryText">@color/linen_on_primary_container</item>
         <item name="gymTrack">@color/linen_surface_lowest</item>
@@ -126,7 +127,7 @@
         <item name="gymCarbs">@color/linen_macro_carbs</item>
         <item name="gymFlat">@color/linen_macro_fat</item>
         <item name="gymUp">@color/linen_macro_carbs</item>
-        <item name="gymPanel">@color/linen_surface_highest</item>
+        <item name="gymPanel">@color/linen_panel</item>
         <item name="gymMuscleBase">@color/linen_muscle_base</item>
         <item name="gymMuscleHot">@color/linen_muscle_hot</item>
         <item name="gymMuscleWarm">@color/linen_muscle_warm</item>
