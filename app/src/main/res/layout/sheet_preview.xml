@@ -39,7 +39,6 @@
                 android:layout_height="wrap_content"
                 android:adjustViewBounds="true"
                 android:maxHeight="286dp"
-                android:padding="8dp"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter" />
         </com.google.android.material.card.MaterialCardView>

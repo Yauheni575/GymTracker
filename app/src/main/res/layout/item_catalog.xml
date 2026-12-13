@@ -13,10 +13,9 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <FrameLayout
+        <com.gym.tracker.ExercisePhotoFrame
             android:layout_width="match_parent"
-            android:layout_height="124dp"
-            android:padding="7dp"
+            android:layout_height="wrap_content"
             android:background="?attr/colorSurfaceContainerLowest">
 
             <ImageView
@@ -30,7 +29,7 @@
                 android:id="@+id/map"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
-        </FrameLayout>
+        </com.gym.tracker.ExercisePhotoFrame>
 
         <TextView
             android:id="@+id/name"
