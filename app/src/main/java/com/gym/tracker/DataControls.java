@@ -89,8 +89,8 @@ final class DataControls {
                 .setPositiveButton(save ? "Выбрать папку" : "Открыть", null).show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String phrase = password.getText().toString();
-            if (save && Auth.passwordError(phrase) != null) {
-                password.setError(Auth.passwordError(phrase));
+            if (save && Auth.backupPasswordError(phrase) != null) {
+                password.setError(Auth.backupPasswordError(phrase));
                 return;
             }
             if (save && !phrase.equals(repeat.getText().toString())) {

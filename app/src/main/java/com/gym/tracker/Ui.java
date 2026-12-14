@@ -33,7 +33,7 @@ final class Ui {
         int second = resource(view, Catalog.image(exercise, 1));
         if (first != 0) view.setImageResource(first);
         view.setVisibility(first != 0 ? View.VISIBLE : View.GONE);
-        if (animate && first != 0 && second != 0) {
+        if (animate && first != 0 && second != 0 && Palette.animateExercises(view.getContext())) {
             boolean[] showSecond = {false};
             Runnable[] flip = new Runnable[1];
             flip[0] = () -> {

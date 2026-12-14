@@ -12,38 +12,25 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:text="Профиль"
-            style="@style/TabTitle" />
+            android:layout_marginBottom="12dp"
+            android:gravity="center_vertical">
 
-        <LinearLayout style="@style/HomePanel">
             <TextView
-                style="@style/PanelHeading"
-                android:text="Тема оформления" />
-
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/themes"
-                android:layout_width="match_parent"
+                style="@style/TabTitle"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                app:selectionRequired="true"
-                app:singleSelection="true">
+                android:text="Профиль" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/blue_theme"
-                    style="@style/ThemeOption"
-                    android:text="Синий"
-                    app:iconTint="@color/primary" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/beige_theme"
-                    style="@style/ThemeOption"
-                    android:text="Бежевый"
-                    app:iconTint="@color/linen_primary" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_settings"
+                style="@style/ProfileAction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Настройки" />
         </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView

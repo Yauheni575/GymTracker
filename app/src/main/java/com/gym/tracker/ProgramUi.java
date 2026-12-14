@@ -1,6 +1,11 @@
 package com.gym.tracker;
 
 import android.content.Context;
+import android.app.Activity;
+import android.view.LayoutInflater;
+import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import android.database.Cursor;
 import android.widget.*;
 import java.util.*;
@@ -137,20 +142,30 @@ final class ProgramUi {
 
     void settings() {
         Panel a = new Panel(ctx);
+        label(a.box, "Тема оформления").setTypeface(null, android.graphics.Typeface.BOLD);
+        MaterialButtonToggleGroup themes = (MaterialButtonToggleGroup) LayoutInflater.from(ctx)
+                .inflate(R.layout.settings_theme, a.box, false);
+        themes.check(Palette.isBeige(ctx) ? R.id.beige_theme : R.id.blue_theme);
+        a.box.addView(themes);
+        MaterialSwitch motion = option(a, "Анимация упражнений", Palette.animateExercises(ctx));
+        label(a.box, "Тренировки и подсказки").setTypeface(null, android.graphics.Typeface.BOLD);
         Spinner mode = a.choice("Режим", Plans.MODES, p.mode());
         mode.setEnabled(p.start() == 0);
+        if (!mode.isEnabled()) label(a.box, "Режим можно изменить после завершения тренировки.");
         String[] keys = {"weights","reps","volume","nutrition","recovery","timer","suggest"};
         String[] titles = {"Советы по весу", "Советы по повторениям", "Объём тренировки", "Подсказки по питанию", "Учёт запаса повторов", "Автотаймер отдыха", "Предлагать шаблоны из истории"};
-        List<CheckBox> boxes = new ArrayList<>();
+        List<MaterialSwitch> boxes = new ArrayList<>();
         for (int i = 0; i < keys.length; i++) {
-            CheckBox b = new CheckBox(ctx);
-            b.setText(titles[i]);
-            b.setChecked(p.enabled(keys[i]));
-            a.box.addView(b);
-            boxes.add(b);
+            boxes.add(option(a, titles[i], p.enabled(keys[i])));
         }
         EditText rest = a.field("Отдых по умолчанию, сек", "" + p.prefs.getInt("rest", 90), true);
-        a.button("Сохранить", () -> {
+        rest.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        ScrollView scroll = new ScrollView(ctx);
+        scroll.addView(a.box);
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(ctx)
+                .setTitle("Настройки").setView(scroll).setNegativeButton("Отмена", null)
+                .setPositiveButton("Сохранить", null).show();
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
             try {
                 int s = Integer.parseInt(value(rest));
                 if (s < 0 || s > 3600) throw new NumberFormatException();
@@ -158,11 +173,26 @@ final class ProgramUi {
                 for (int i = 0; i < keys.length; i++) e.putBoolean(keys[i], boxes.get(i).isChecked());
                 e.apply();
                 if (!p.enabled("timer")) Rest.cancel(ctx);
-                a.close();
-                reload.run();
-            } catch (NumberFormatException ex) { a.error("Укажите 0–3600 секунд"); }
+                Palette.setAnimateExercises(ctx, motion.isChecked());
+                boolean beige = themes.getCheckedButtonId() == R.id.beige_theme;
+                dialog.dismiss();
+                if (beige != Palette.isBeige(ctx)) Palette.select((Activity) ctx, beige);
+                else reload.run();
+            } catch (NumberFormatException ex) {
+                rest.requestFocus();
+                rest.setError("Укажите 0–3600 секунд");
+            }
         });
-        a.show("Настройки");
+    }
+
+    private MaterialSwitch option(Panel panel, String title, boolean checked) {
+        MaterialSwitch toggle = new MaterialSwitch(ctx);
+        toggle.setText(title);
+        toggle.setChecked(checked);
+        toggle.setMinHeight(panel.dp(48));
+        toggle.setSwitchPadding(panel.dp(10));
+        panel.box.addView(toggle, new LinearLayout.LayoutParams(-1, -2));
+        return toggle;
     }
 
     void create() {

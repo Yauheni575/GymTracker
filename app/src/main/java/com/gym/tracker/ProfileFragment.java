@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -39,11 +38,8 @@ public class ProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         db = Db.get(requireContext());
         data.bind(view);
-        MaterialButtonToggleGroup themes = view.findViewById(R.id.themes);
-        themes.check(Palette.isBeige(requireContext()) ? R.id.beige_theme : R.id.blue_theme);
-        themes.addOnButtonCheckedListener((group, id, checked) -> {
-            if (checked) Palette.select(requireActivity(), id == R.id.beige_theme);
-        });
+        view.findViewById(R.id.open_settings).setOnClickListener(v ->
+                new ProgramUi(requireActivity(), requireActivity()::recreate).settings());
         view.findViewById(R.id.log_weight).setOnClickListener(v -> weightDialog());
         view.findViewById(R.id.edit).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), OnboardingActivity.class)
@@ -82,7 +78,7 @@ public class ProfileFragment extends Fragment {
 
     private void showCloud(String busy) {
         View v = requireView();
-        for (int id : new int[]{R.id.logout, R.id.backup_save, R.id.backup_read, R.id.erase, R.id.blue_theme, R.id.beige_theme}) {
+        for (int id : new int[]{R.id.logout, R.id.backup_save, R.id.backup_read, R.id.erase, R.id.open_settings}) {
             v.findViewById(id).setEnabled(busy == null);
         }
         String[] account = Sync.account(db);
@@ -106,7 +102,7 @@ public class ProfileFragment extends Fragment {
         login.setText(Auth.user(requireContext()));
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Облако GymTracker")
-                .setMessage("В облако попадут анкета, вес, упражнения, подходы и питание. Для нового аккаунта нужна фраза от 15 символов.")
+                .setMessage("В облако попадут анкета, вес, упражнения, подходы и питание. Для нового аккаунта нужен пароль от 8 символов.")
                 .setView(form)
                 .setPositiveButton("Войти", (d, w) -> connect(false, login, password))
                 .setNeutralButton("Создать аккаунт", (d, w) -> connect(true, login, password))

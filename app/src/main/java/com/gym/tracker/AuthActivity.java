@@ -47,7 +47,7 @@ public class AuthActivity extends AppCompatActivity {
                 : answered ? "Нет аккаунта? Создать" : "Нет аккаунта? Пройти анкету");
         TextInputLayout box = findViewById(R.id.password_box);
         box.setError(null);
-        box.setHelperText(register ? "От 15 символов, до 72 байт" : null);
+        box.setHelperText(register ? "От 8 символов, до 72 байт" : null);
     }
 
     private void submit() {

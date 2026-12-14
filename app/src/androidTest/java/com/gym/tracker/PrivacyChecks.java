@@ -35,7 +35,9 @@ public final class PrivacyChecks extends Instrumentation {
         check(ctx.getPackageName().endsWith(".checks"));
         String id = "qa" + UUID.randomUUID().toString().substring(0, 7);
         String password = UUID.randomUUID().toString();
-        check(Auth.register(ctx, id, "short") != null);
+        check(Auth.register(ctx, id, "1234567") != null);
+        check(Auth.passwordError("12345678") == null);
+        check(Auth.backupPasswordError("12345678") != null);
         check(Auth.register(ctx, id, password) == null);
         Plans p = new Plans(ctx);
         long owner = p.db.userId();

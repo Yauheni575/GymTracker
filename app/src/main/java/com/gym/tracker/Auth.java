@@ -25,8 +25,16 @@ final class Auth {
     static final int ROUNDS = 600_000;
 
     static String passwordError(String password) {
-        if (password.codePointCount(0, password.length()) < 15 || password.trim().isEmpty())
-            return "Используйте парольную фразу от 15 символов";
+        return validatePassword(password, 8);
+    }
+
+    static String backupPasswordError(String password) {
+        return validatePassword(password, 15);
+    }
+
+    private static String validatePassword(String password, int minimum) {
+        if (password.codePointCount(0, password.length()) < minimum || password.trim().isEmpty())
+            return "Введите не менее " + minimum + " символов";
         if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
             return "Максимум 72 байта. Сократите парольную фразу";
         return null;

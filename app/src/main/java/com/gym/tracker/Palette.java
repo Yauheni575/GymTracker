@@ -31,6 +31,14 @@ final class Palette {
         return context.getSharedPreferences("appearance", Context.MODE_PRIVATE).getBoolean("beige", false);
     }
 
+    static boolean animateExercises(Context context) {
+        return context.getSharedPreferences("appearance", Context.MODE_PRIVATE).getBoolean("exercise_motion", true);
+    }
+
+    static void setAnimateExercises(Context context, boolean enabled) {
+        context.getSharedPreferences("appearance", Context.MODE_PRIVATE).edit().putBoolean("exercise_motion", enabled).apply();
+    }
+
     static void apply(Activity activity) {
         if (isBeige(activity)) activity.setTheme(R.style.Theme_Gym_Linen);
     }

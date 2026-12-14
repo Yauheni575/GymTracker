@@ -1,0 +1,21 @@
+<com.google.android.material.button.MaterialButtonToggleGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/themes"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    app:selectionRequired="true"
+    app:singleSelection="true">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/blue_theme"
+        style="@style/ThemeOption"
+        android:text="Синий"
+        app:iconTint="@color/primary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/beige_theme"
+        style="@style/ThemeOption"
+        android:text="Бежевый"
+        app:iconTint="@color/linen_primary" />
+</com.google.android.material.button.MaterialButtonToggleGroup>
